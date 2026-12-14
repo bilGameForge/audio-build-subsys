@@ -51,6 +51,39 @@ def gemini_tts(*outcomes):
     return gemini_api(GeminiTtsProvider, *outcomes)
 
 
+def lyria_vertex(*outcomes):
+    """The real SDK over a mock network; the echoed secret is the ADC token."""
+    pytest.importorskip("google.genai", reason="the Gemini extras need Python 3.11+")
+    import httpx2
+    from google.oauth2.credentials import Credentials
+
+    from audio_build.providers.lyria_vertex import LyriaVertexProvider
+
+    queue, requests = list(outcomes), []
+
+    def handle(request):
+        requests.append(request)
+        outcome = queue.pop(0) if queue else "ok"
+        if outcome == "ok":
+            data = base64.b64encode(wav_bytes()).decode()
+            prediction = {"bytesBase64Encoded": data, "mimeType": "audio/wav"}
+            return httpx2.Response(200, json={"predictions": [prediction]})
+        if outcome == "filtered":
+            error = {"code": 400, "message": "Request blocked by safety filters"}
+            return httpx2.Response(400, json={"error": error})
+        error = {"code": outcome, "message": f"simulated failure (token={SECRET})"}
+        return httpx2.Response(outcome, json={"error": error})
+
+    provider = LyriaVertexProvider(
+        transport=httpx2.MockTransport(handle),
+        credentials=Credentials(token=SECRET),
+        settings={"project": "test-project"},
+        env={},
+    )
+    provider.requests = requests
+    return provider
+
+
 def gemini_api(provider_class, *outcomes):
     """The real SDK over a mock network, answering in the recorded response shape."""
     pytest.importorskip("google.genai", reason="the Gemini extras need Python 3.11+")
@@ -86,6 +119,7 @@ HARNESSES = {
         paid_calls=lambda p: p.calls,
     ),
     "lyria": Harness(make=lyria, paid_calls=lambda p: len(p.requests)),
+    "lyria-vertex": Harness(make=lyria_vertex, paid_calls=lambda p: len(p.requests)),
     "gemini-tts": Harness(make=gemini_tts, paid_calls=lambda p: len(p.requests)),
     "procedural": Harness(
         make=ProceduralProvider, paid_calls=lambda p: 0, prompt="coin pickup", remote=False

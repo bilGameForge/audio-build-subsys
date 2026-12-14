@@ -9,5 +9,12 @@ def _no_real_credentials(request, monkeypatch, tmp_path_factory):
         return
     # HOME is inherited by CLI and MCP subprocesses, so they are covered too.
     monkeypatch.setenv("HOME", str(tmp_path_factory.mktemp("home")))
-    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+    for name in (
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "GOOGLE_CLOUD_PROJECT",
+        "GOOGLE_CLOUD_LOCATION",
+        "CLOUDSDK_CONFIG",
+    ):
         monkeypatch.delenv(name, raising=False)

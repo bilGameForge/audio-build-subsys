@@ -87,7 +87,7 @@ audio-build plan examples/audio.toml
 
 ## 6. Lyria-Vertex and credits
 
-The `lyria-vertex` provider (not yet implemented; Task 14) uses Vertex AI, which bills
+The `lyria-vertex` provider (needs ADC; unverified live) uses Vertex AI, which bills
 to a GCP project. Whether Vertex usage draws from Ultra credits depends on whether your
 GCP billing account is linked to the same Ultra subscription. Verify in the Google Cloud
 console before using it.

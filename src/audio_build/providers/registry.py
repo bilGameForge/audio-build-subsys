@@ -18,6 +18,7 @@ BUILTINS: dict[str, tuple[str, str, str | None]] = {
     "fake": ("audio_build.providers.fake", "FakeProvider", None),
     "gemini-tts": ("audio_build.providers.gemini_tts", "GeminiTtsProvider", "speech"),
     "lyria": ("audio_build.providers.lyria", "LyriaProvider", "lyria"),
+    "lyria-vertex": ("audio_build.providers.lyria_vertex", "LyriaVertexProvider", "vertex"),
     "procedural": ("audio_build.providers.procedural", "ProceduralProvider", None),
 }
 

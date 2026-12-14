@@ -111,28 +111,43 @@ Generates a deterministic sine-tone WAV. Used in tests and dry-runs. Set
 
 ---
 
-## `lyria-vertex` — Google Lyria via Vertex AI (planned)
+## `lyria-vertex` — Google Lyria 2 via Vertex AI
 
-**Status: not yet implemented (Task 14). Documentation placeholder.**
+**Status: available, needs ADC; unverified live.** Built and tested against a mocked network
+only; no real Vertex call has been made.
 
-**Kinds:** song, music  
+**Kinds:** music, ambience (instrumental only)  
 **Auth:** Application Default Credentials (ADC) — `gcloud auth application-default login`  
 **Offline:** no  
 **Watermark:** SynthID  
 **License:** [Google Cloud Terms of Service](https://cloud.google.com/terms)
 
-This provider will use the `lyria-3-pro-preview` model on Vertex AI. It is project-scoped
-(requires a GCP project with the Vertex AI API enabled) and bills to GCP. Ultra credits
-may apply if the billing account is linked to the same AI Studio subscription — verify
-in the Google Cloud console.
+| Model ID | Output | List price (unverified) |
+|---|---|---|
+| `lyria-002` | 48 kHz WAV clip of about 30 s | $0.06 / clip |
 
-To enable once implemented:
+Install with `uv sync --extra vertex` (Python 3.11+). It needs a GCP project with the
+Vertex AI API enabled, and bills to that project. It is never a default route.
+
+Project and location come from the config file first, then the environment
+(`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`). The location defaults to `us-central1`.
 
 ```toml
 # ~/.config/audio-build/config.toml
 [providers.lyria-vertex]
-enabled = true
+project = "my-project"
+location = "us-central1"
 ```
+
+```bash
+audio-build music "calm theme" --provider lyria-vertex --out theme.wav
+```
+
+- Supports `seed` (each variation uses the next seed). No lyrics or reference images.
+- The duration is not adjustable. `bpm` and `key` are passed in the prompt.
+- `providers`/`doctor` only check for a project and an ADC file. On a machine that gets
+  credentials from a metadata server it reports "not configured", and
+  `--provider lyria-vertex` still works.
 
 ---
 

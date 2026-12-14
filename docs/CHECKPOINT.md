@@ -1,11 +1,11 @@
 ---
 status: IN PROGRESS — needs resume
-next: `./scripts/verify.sh`
+next: ask owner what is next (all v1 tasks built; live checks open)
 ---
 
-# Checkpoint — audio-build — 2026-12-11
+# Checkpoint — audio-build — 2026-12-13
 
-**Status:** IN PROGRESS — needs resume (Tasks 1–7, 9–11, 13 complete; Task 1 spikes done except Vertex; next is Task 14 or 15)
+**Status:** IN PROGRESS. Tasks 1-7, 9-11, 13, 15 done (Task 1 except Vertex). Task 14 done (offline only); no numbered tasks left.
 
 - **Repo / Branch:** `origin` → https://github.com/bsommers/audio-build-subsys (public), branch `main`
 - **Python / Toolchain:** Python `3.13.7` via `uv` (`.python-version = 3.13`, `.venv/` synced with `uv sync --python 3.13 --group dev`), `ffmpeg` and `gcloud` available on PATH.
@@ -60,3 +60,10 @@ next: `./scripts/verify.sh`
 ## Next steps (exact commands, in order)
 1. `./scripts/verify.sh` → expect 264 passed, 7 skipped, 4 deselected (baseline)
 2. Task 11 (build/manifest + lock, S5, plan/build surfaces), or Task 10 (assist + gemini-tts) if speech matters more to the owner.
+
+## Session 2026-12-11..13
+- Task 15 done: `51ffb05` pushed; verify 372 passed, 7 skipped, 6 deselected (run locally). Antigravity and Grok Build MCP config paths are still UNVERIFIED (Cursor project-level too).
+- Task 14: user said "start task 14 with cvm", then "use a sonnet subagent instead". If the subagent is lost, check `git status` for partial files and re-delegate.
+- Dead end: `cvm` (Docker backend) exits 0 with no agent output and no changes, even for a trivial task; it worked for Task 15. Suspected expired agent login, unconfirmed.
+- No ADC on this machine, so LV5 cannot run live.
+- Task 14 done: `lyria-vertex` (lyria-002 only, explicit provider). Verify 400 passed, 7 skipped, 7 deselected (local). Unverified: Vertex request/response shape, $0.06 price (not in research.md), private SDK `_api_client` call.

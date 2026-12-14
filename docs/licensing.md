@@ -6,6 +6,7 @@ names the terms that govern the output:
 | `license_ref` value | Provider | Terms |
 |---|---|---|
 | `https://ai.google.dev/gemini-api/terms` | `lyria`, `gemini-tts` | Gemini API Terms of Service |
+| `https://cloud.google.com/terms` | `lyria-vertex` | Google Cloud Terms of Service |
 | `procedural` | `procedural` | Public domain (see [below](#procedural)) |
 | `fake` | `fake` | Test use only (see [below](#fake)) |
 
@@ -40,6 +41,19 @@ Lyria filters requests at the API level. Two filter codes are mapped to `Content
 
 False positives occur with ordinary prompts. Rewording (synonym substitution, changing
 genre descriptors) usually resolves them.
+
+---
+
+## `lyria-vertex` — Google Lyria via Vertex AI {#lyria-vertex}
+
+**Status:** available, needs ADC; unverified live.
+
+**Governing terms:** [Google Cloud Terms of Service](https://cloud.google.com/terms),
+including the service-specific terms for generative AI. These are not the Gemini API Terms
+that cover `lyria`. Review them before shipping output commercially.
+
+Output is SynthID-watermarked (see [SynthID](#synthid)). Prompts blocked by the safety or
+recitation filters raise `ContentFiltered`; reword the prompt.
 
 ---
 
