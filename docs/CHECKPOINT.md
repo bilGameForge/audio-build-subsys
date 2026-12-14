@@ -14,7 +14,7 @@ next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --t
 ## Open
 - **Live tests are blocked:** 2026-12-14, LV1–LV3, LV6, LV8 all got HTTP 403 "billing account has a payment or verification issue" (raised as `BillingError`). Owner to fix at aistudio.google.com/billing and check that the key's project is linked to that billing account.
 - **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
-- **MCP config paths UNVERIFIED:** Antigravity, Grok Build, and Cursor project-level (`examples/mcp/`).
+- **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Not tried:** nobody has listened to the procedural presets.
 - **Owner to decide:** whether to add an Omni `sfx` provider after listening to the test effects.

@@ -90,7 +90,7 @@ For other MCP hosts, see [examples/mcp/](../examples/mcp/):
 | `claude-code.json` | Claude Code (manual config equivalent) |
 | `cursor.json` | Cursor |
 | `antigravity.json` | Antigravity |
-| `grok-build.json` | Grok Build |
+| `grok-build.toml` | Grok Build |
 
 **Key rule:** never paste the API key into an IDE JSON file. The key goes in the
 environment or in `~/.config/audio-build/credentials.toml`. IDE JSON files are often

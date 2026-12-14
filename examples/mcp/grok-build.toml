@@ -1,0 +1,11 @@
+# Grok Build MCP server config for audio-build.
+# Merge into ~/.grok/config.toml (all projects) or <repo>/.grok/config.toml (one project).
+# Path source: Grok Build user guide, "MCP servers", read 2026-12-14.
+# Replace /path/to/audio-build with the absolute path to this repository.
+# Set GEMINI_API_KEY in env or in ~/.config/audio-build/credentials.toml (chmod 600).
+# Never put the key here.
+
+[mcp_servers.audio-build]
+command = "uv"
+args = ["run", "--directory", "/path/to/audio-build", "audio-build-mcp"]
+env = { AUDIO_BUILD_OUTPUT_ROOT = "/path/to/your/output/directory" }

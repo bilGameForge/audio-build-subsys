@@ -1,8 +1,10 @@
 {
   "_comment": "Antigravity MCP server config for audio-build.",
+  "_install": "Merge into ~/.gemini/config/mcp_config.json (all projects) or <workspace>/.agents/mcp_config.json (one workspace).",
   "_note": "Replace /path/to/audio-build with the absolute path to this repository.",
   "_key": "Set GEMINI_API_KEY in env or in ~/.config/audio-build/credentials.toml (chmod 600). Never put the key here.",
-  "_path_source": "UNVERIFIED — Antigravity MCP config path could not be confirmed from public documentation. Check the Antigravity docs or settings for the correct location before using this file.",
+  "_timeout": "Antigravity's default is 180 s per tool call; the server itself waits up to 300 s.",
+  "_path_source": "antigravity.google/docs/mcp, read 2026-12-14.",
   "mcpServers": {
     "audio-build": {
       "command": "uv",
@@ -14,7 +16,8 @@
       ],
       "env": {
         "AUDIO_BUILD_OUTPUT_ROOT": "/path/to/your/output/directory"
-      }
+      },
+      "timeoutSeconds": 300
     }
   }
 }

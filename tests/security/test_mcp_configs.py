@@ -1,12 +1,18 @@
-"""X4: every examples/mcp/*.json parses and contains no secret-looking values."""
+"""X4: every examples/mcp config parses and contains no secret-looking values."""
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:  # pragma: no cover - Python < 3.11
+    import tomli as tomllib
 
 MCP_DIR = Path(__file__).resolve().parents[2] / "examples" / "mcp"
 
@@ -66,27 +72,30 @@ def _all_key_value_pairs(obj: object) -> list[tuple[str, object]]:
     return result
 
 
+def _load(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    return tomllib.loads(text) if path.suffix == ".toml" else json.loads(text)
+
+
 def _config_files() -> list[Path]:
     if not MCP_DIR.exists():
         return []
-    return sorted(MCP_DIR.glob("*.json"))
+    return sorted([*MCP_DIR.glob("*.json"), *MCP_DIR.glob("*.toml")])
 
 
 @pytest.mark.parametrize("config_file", _config_files(), ids=lambda p: p.name)
 @pytest.mark.security
 def test_x4_mcp_config_parses(config_file: Path) -> None:
-    """Every examples/mcp/*.json must be valid JSON."""
-    text = config_file.read_text(encoding="utf-8")
-    parsed = json.loads(text)  # raises json.JSONDecodeError if invalid
-    assert isinstance(parsed, dict), f"{config_file.name}: top-level must be a JSON object"
+    """Every example config must parse."""
+    parsed = _load(config_file)  # raises if invalid
+    assert isinstance(parsed, dict), f"{config_file.name}: top level must be a table"
 
 
 @pytest.mark.parametrize("config_file", _config_files(), ids=lambda p: p.name)
 @pytest.mark.security
 def test_x4_mcp_config_no_secret_patterns(config_file: Path) -> None:
     """No string value in any MCP config file may match a known secret pattern."""
-    text = config_file.read_text(encoding="utf-8")
-    parsed = json.loads(text)
+    parsed = _load(config_file)
     violations: list[str] = []
     for value in _all_string_values(parsed):
         for pattern in _SECRET_PATTERNS:
@@ -100,8 +109,7 @@ def test_x4_mcp_config_no_secret_patterns(config_file: Path) -> None:
 @pytest.mark.security
 def test_x4_mcp_config_no_sensitive_key_with_real_value(config_file: Path) -> None:
     """Keys named api_key, secret, token, etc. must not have non-placeholder string values."""
-    text = config_file.read_text(encoding="utf-8")
-    parsed = json.loads(text)
+    parsed = _load(config_file)
     violations: list[str] = []
     for key, value in _all_key_value_pairs(parsed):
         if (
@@ -127,7 +135,7 @@ def test_x4_mcp_configs_directory_exists() -> None:
 @pytest.mark.security
 def test_x4_mcp_configs_expected_files_present() -> None:
     """The four canonical MCP config files must all be present."""
-    expected = {"claude-code.json", "cursor.json", "antigravity.json", "grok-build.json"}
-    present = {p.name for p in MCP_DIR.glob("*.json")}
+    expected = {"claude-code.json", "cursor.json", "antigravity.json", "grok-build.toml"}
+    present = {p.name for p in _config_files()}
     missing = expected - present
     assert not missing, f"Missing MCP config files: {missing}"
