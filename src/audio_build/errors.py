@@ -78,6 +78,13 @@ class MissingCredential(AudioBuildError):
     exit_code = 3
 
 
+class BillingError(AudioBuildError):
+    """The credential is accepted, but the account behind it cannot be charged."""
+
+    default_code = "billing_error"
+    exit_code = 3
+
+
 class ContentFiltered(AudioBuildError):
     default_code = "content_filtered"
     exit_code = 4

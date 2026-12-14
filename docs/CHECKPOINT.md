@@ -67,3 +67,4 @@ next: ask owner what is next (all v1 tasks built; live checks open)
 - Dead end: `cvm` (Docker backend) exits 0 with no agent output and no changes, even for a trivial task; it worked for Task 15. Suspected expired agent login, unconfirmed.
 - No ADC on this machine, so LV5 cannot run live.
 - Task 14 done: `lyria-vertex` (lyria-002 only, explicit provider). Verify 400 passed, 7 skipped, 7 deselected (local). Unverified: Vertex request/response shape, $0.06 price (not in research.md), private SDK `_api_client` call.
+- Live tier 2026-12-13 (owner: "run the live tests"): 5 failed, 1 skipped (LV5, no ADC). HTTP 403 "billing account has a payment or verification issue" (LV8 message; all five raised MissingCredential). Billing 403s now raise `BillingError` (code billing_error, exit 3); verify 404 passed. Owner must fix at aistudio.google.com/billing, then `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live`.
