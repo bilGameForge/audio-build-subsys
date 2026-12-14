@@ -5,6 +5,7 @@ import logging
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import MappingProxyType
 
@@ -14,7 +15,7 @@ from mcp import Client, StdioServerParameters, stdio_client
 
 from audio_build import api
 from audio_build.cli import main
-from audio_build.config import AppConfig
+from audio_build.config import AppConfig, ProviderConfig
 from audio_build.core.budget import Budget
 from audio_build.core.usage import UsageLedger
 from audio_build.mcp_server import build_server
@@ -89,7 +90,7 @@ async def test_s1_s2_s3_over_stdio_without_credentials(tmp_path):
         assert all(tool.description for tool in tools)
 
         made = await client.call_tool(
-            "generate_audio", {"kind": "sfx", "prompt": "blip", "provider": "fake"}
+            "generate_audio", {"kind": "sfx", "prompt": "coin", "provider": "procedural"}
         )
         assert not made.is_error
         (result,) = made.structured_content["results"]
@@ -377,3 +378,11 @@ async def test_s5_run_audio_build_needs_confirm(tmp_path):
         for tool in ("plan_audio_build", "run_audio_build"):
             reply = await client.call_tool(tool, {"manifest": str(outside), "confirm": True})
             assert reply.structured_content["code"] == "path_escape", tool
+
+
+def test_fake_provider_is_hidden_unless_enabled(tmp_path):
+    s = session(tmp_path)
+    off = replace(s, config=AppConfig())
+    assert api.providers_json(off)["providers"] == []
+    on = replace(s, config=AppConfig(providers={"fake": ProviderConfig(enabled=True)}))
+    assert [p["id"] for p in api.providers_json(on)["providers"]] == ["fake"]

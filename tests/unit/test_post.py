@@ -64,6 +64,19 @@ def test_full_scale_sine_reads_minus_3_lufs(rate):
     assert post.integrated_loudness(tone, rate) == pytest.approx(-3.01, abs=0.1)
 
 
+def test_short_clip_is_measured_over_its_own_length():
+    tone = floats(sine(0.1, amplitude=1.0))
+    assert post.integrated_loudness(tone, RATE) == pytest.approx(-3.01, abs=0.2)
+
+
+def test_short_clip_is_normalized():
+    result = run(wav(sine(0.2, 0.03)), loudness_lufs=-16.0)
+    channels, rate = read(result.data)
+    assert post.integrated_loudness(floats(*channels), rate) == pytest.approx(-16.0, abs=0.5)
+    assert result.loudness_lufs == pytest.approx(-16.0, abs=0.5)
+    assert result.warnings == ("shorter than 400 ms: loudness measured over the whole clip",)
+
+
 def test_gate_ignores_silence():
     tone = sine(3)
     padded = floats(tone + [0.0] * (5 * RATE))
@@ -116,7 +129,7 @@ def test_pp1_ceiling_wins_over_target():
     assert "peak ceiling" in result.warnings[0]
 
 
-@pytest.mark.parametrize("samples", [[0.0] * RATE, sine(0.2)], ids=["silent", "short"])
+@pytest.mark.parametrize("samples", [[0.0] * RATE, [0.0] * 4000], ids=["silent", "short"])
 def test_unmeasurable_loudness_warns_instead_of_failing(samples):
     result = run(wav(samples), loudness_lufs=-16)
     assert result.loudness_lufs is None

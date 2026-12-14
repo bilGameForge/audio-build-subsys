@@ -106,8 +106,13 @@ Output is deterministic: the same prompt + seed always produces byte-identical W
 **Watermark:** none  
 **License:** N/A (test use only)
 
-Generates a deterministic sine-tone WAV. Used in tests and dry-runs. Set
-`AUDIO_BUILD_FAKE=1` or pass `--provider fake` to force it.
+Generates a deterministic sine-tone WAV. Used in tests and dry-runs. It is off and
+not listed by default; to use it, add this to `~/.config/audio-build/config.toml`:
+
+```toml
+[providers.fake]
+enabled = true
+```
 
 ---
 

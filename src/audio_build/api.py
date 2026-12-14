@@ -332,7 +332,8 @@ def post_process(
 
 
 def providers(session: Session) -> list[ProviderInfo]:
-    return provider_infos(session.registry, session.config, session.ctx)
+    infos = provider_infos(session.registry, session.config, session.ctx)
+    return [i for i in infos if i.id != "fake" or i.enabled]  # test double: hidden unless on
 
 
 def providers_json(session: Session) -> dict[str, Any]:

@@ -69,7 +69,7 @@ class AppConfig:
                 "gemini-tts": ProviderConfig(enabled=True),
                 "lyria-vertex": ProviderConfig(enabled=True),
                 "procedural": ProviderConfig(enabled=True),
-                "fake": ProviderConfig(enabled=True),
+                "fake": ProviderConfig(enabled=False),  # test double: opt in
             }
         )
     )
@@ -118,7 +118,7 @@ def load_config(
         "gemini-tts": ProviderConfig(enabled=True),
         "lyria-vertex": ProviderConfig(enabled=True),
         "procedural": ProviderConfig(enabled=True),
-        "fake": ProviderConfig(enabled=True),
+        "fake": ProviderConfig(enabled=False),  # test double: opt in
     }
     raw_providers = raw.get("providers", {})
     if not isinstance(raw_providers, Mapping):

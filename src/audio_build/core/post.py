@@ -162,10 +162,15 @@ def tail(data: bytes, source_fmt: AudioFormat, seconds: float, out_fmt: AudioFor
 def integrated_loudness(channels: Channels, rate: int) -> float | None:
     """ITU-R BS.1770-4 gated loudness in LUFS for mono or stereo.
 
-    None if the clip is shorter than one 400 ms block or everything is gated out.
+    A clip shorter than one 400 ms block (a click, a coin) is measured as a single block of
+    its own length, which BS.1770 does not define. None if everything is gated out.
     """
+    frames = len(channels[0])
     hop = round(rate / 10)
-    hops = len(channels[0]) // hop
+    span = 4  # hops per block
+    if frames < span * hop:
+        hop, span = frames, 1
+    hops = frames // hop
     energy = [0.0] * hops
     shelf, highpass = _k_weighting(rate)
     for samples in channels:
@@ -183,7 +188,7 @@ def integrated_loudness(channels: Channels, rate: int) -> float | None:
                 t2 = c2 * y - d2 * z
                 total += z * z
             energy[index] += total
-    blocks = [sum(energy[i : i + 4]) / (4 * hop) for i in range(hops - 3)]
+    blocks = [sum(energy[i : i + span]) / (span * hop) for i in range(hops - span + 1)]
     gated = [b for b in blocks if b > 0 and _lufs(b) > -70.0]
     if not gated:
         return None
@@ -358,8 +363,10 @@ def _normalize(
     """Apply one static gain toward `target`, never past the true-peak ceiling."""
     measured = integrated_loudness(channels, rate)
     if measured is None:
-        warnings.append("loudness not normalized: audio is silent or shorter than 400 ms")
+        warnings.append("loudness not normalized: audio is silent")
         return None
+    if len(channels[0]) < 4 * round(rate / 10):
+        warnings.append("shorter than 400 ms: loudness measured over the whole clip")
     gain_db = target - measured
     limit_db = ceiling_dbtp - 20 * math.log10(true_peak(channels))
     if gain_db > limit_db:

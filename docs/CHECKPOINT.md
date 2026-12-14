@@ -7,8 +7,8 @@ next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --t
 
 **Status:** all v1 tasks built (plan: `specs/001-audio-build/plan.md`; Tasks 8 and 12 dropped by the owner). What is left is checking against the real services.
 
-- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`, in sync with `origin` at `4bdfd42` before this checkpoint.
-- **Baseline (2026-12-14):** `./scripts/verify.sh` → ruff and mypy clean, **404 passed, 7 skipped, 7 deselected**.
+- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`, pushed to `origin`.
+- **Baseline (2026-12-14):** `./scripts/verify.sh` → ruff and mypy clean, **407 passed, 7 skipped, 7 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria`; `ffmpeg`, `gcloud` on PATH.
 
 ## Open
@@ -16,7 +16,6 @@ next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --t
 - **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
 - **MCP config paths UNVERIFIED:** Antigravity, Grok Build, and Cursor project-level (`examples/mcp/`).
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
-- **Found in that test, not fixed:** `examples/game-sfx.toml` sounds skip loudness normalization (under 400 ms); `list_audio_providers` shows the test-only `fake` provider as usable.
 - **Not tried:** nobody has listened to the procedural presets.
 - **Owner to decide:** whether to add an Omni `sfx` provider after listening to the test effects.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).

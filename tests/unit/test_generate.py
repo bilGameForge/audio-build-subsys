@@ -318,7 +318,7 @@ def test_default_context_uses_a_process_wide_call_budget(tmp_path, monkeypatch):
     request = AudioRequest(
         spec=AudioSpec(kind="sfx", prompt="x"), out=OutputSpec("a"), provider="fake"
     )
-    config = AppConfig(max_calls=1)
+    config = AppConfig(max_calls=1, providers={})  # no entry: fake is on
     generate(request, root=tmp_path, config=config)
     with pytest.raises(BudgetExceeded):
         generate(replace(request, out=OutputSpec("b")), root=tmp_path, config=config)
