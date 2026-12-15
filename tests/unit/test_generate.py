@@ -388,3 +388,71 @@ def test_history_failure_warns_and_keeps_the_file(tmp_path):
     run.ledger.history_path.mkdir(parents=True)  # a directory cannot be appended to
     (result,) = run("a.wav")
     assert result.path.is_file() and "history was not recorded" in result.warnings[-1]
+
+
+def _lines(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def test_paid_call_with_no_audio_is_in_history_with_its_request(tmp_path):
+    run = Run(tmp_path, Paid(outcomes=["empty"]))
+    with pytest.raises(NoAudioReturned):
+        run(prompt="quiet")
+    (entry,) = _lines(run.ledger.history_path)
+    assert (entry["outcome"], entry["model"], entry["prompt"]) == ("no_audio", "fake-1", "quiet")
+    assert entry["request"]["prompt"] == "quiet" and entry["request"]["kind"]
+    assert entry["cost"]["usd"] > 0 and entry["ts"]
+
+
+@pytest.mark.parametrize(
+    ("status", "usd"),
+    [(400, 0.0), (500, None)],  # a refusal is free; a server error may be billed
+)
+def test_failed_paid_call_is_recorded(tmp_path, status, usd):
+    run = Run(tmp_path, Paid(outcomes=[status] * 3))
+    with pytest.raises(ProviderError):
+        run()
+    calls = run.provider.calls
+    usage, history = _lines(run.ledger.path), _lines(run.ledger.history_path)
+    assert len(usage) == len(history) == calls
+    assert {(e["outcome"], e["usd"]) for e in usage} == {("error", usd)}
+    assert all(e["estimated_usd"] > 0 and e["error"] for e in usage)
+
+
+def test_an_interrupted_paid_call_is_recorded_without_the_key(tmp_path):
+    class Stopped(Paid):
+        def generate(self, req, ctx):
+            raise KeyboardInterrupt(SECRET)
+
+    run = Run(tmp_path, Stopped())
+    ctx_secret = run.ctx.secrets.get("K", provider="fake")
+    assert ctx_secret.reveal() == SECRET
+    with pytest.raises(KeyboardInterrupt):
+        run()
+    (usage,) = _lines(run.ledger.path)
+    assert usage["usd"] is None and SECRET not in run.ledger.history_path.read_text()
+
+
+def test_paid_audio_is_kept_when_post_processing_fails(tmp_path, monkeypatch):
+    def broken(*args, **kwargs):
+        raise PostProcessError("no")
+
+    monkeypatch.setattr("audio_build.core.generate.finish", broken)
+    run = Run(tmp_path, Paid())
+    with pytest.raises(PostProcessError):
+        run()
+    (usage,) = _lines(run.ledger.path)
+    (kept,) = usage["audio"]
+    assert Path(kept).stat().st_size > 0 and run.files() == []
+
+
+def test_history_points_at_the_original_of_a_paid_file_only(tmp_path):
+    run = Run(tmp_path, Paid())
+    (result,) = run("a.wav")
+    result.path.unlink()
+    (entry,) = _lines(run.ledger.history_path)
+    assert Path(entry["original"]).is_file()
+    free = Run(tmp_path / "free")
+    free("b.wav")
+    assert "original" not in _lines(free.ledger.history_path)[0]
+    assert not (tmp_path / "free" / "audio").exists()

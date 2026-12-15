@@ -119,6 +119,27 @@ def test_every_call_is_recorded_and_counted(ctx, tmp_path):
     lines = [json.loads(line) for line in (tmp_path / "usage.jsonl").read_text().splitlines()]
     assert [(e["provider"], e["usd"]) for e in lines] == [("assist", None)] * 2  # unknown, not 0
     assert budget.calls == 2
+    history = (tmp_path / "history.jsonl").read_text().splitlines()
+    assert [json.loads(line)["response"][:5] for line in history] == ["{oops", '{"pro']
+
+
+def test_the_cost_comes_from_the_token_counts(ctx, tmp_path):
+    status, body = json_reply(GOOD_DRAFT)
+    body["usage"] = {"total_input_tokens": 1000, "total_output_tokens": 200,
+                     "total_thought_tokens": 100}  # fmt: skip
+    ledger = UsageLedger(tmp_path / "usage.jsonl")
+    draft("x", ctx, ledger=ledger, transport=Network((status, body)).transport)
+    entry = json.loads(ledger.path.read_text())
+    assert entry["usd"] == pytest.approx((1000 * 1.5 + 300 * 7.5) / 1e6)
+
+
+@pytest.mark.parametrize(("status", "usd"), [(400, 0.0), (503, None)])
+def test_a_failed_assist_call_is_recorded(ctx, tmp_path, status, usd):
+    ledger = UsageLedger(tmp_path / "usage.jsonl")
+    with pytest.raises(ProviderError):
+        draft("x", ctx, ledger=ledger, transport=Network(error_reply(status)).transport)
+    entry = json.loads(ledger.history_path.read_text())
+    assert (entry["outcome"], entry["prompt"][-1:], entry["cost"]["usd"]) == ("error", "x", usd)
 
 
 def test_the_call_budget_stops_a_retry(ctx):

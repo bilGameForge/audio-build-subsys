@@ -34,11 +34,13 @@ def map_error(exc: Exception, ctx: RunContext, *, provider: str) -> AudioBuildEr
     detail = detail if isinstance(detail, dict) else {}
     message = ctx.secrets.redact(str(detail.get("message") or exc))[:500]
     if status == 400 and detail.get("code") in FILTER_CODES:
-        return ContentFiltered(
+        blocked = ContentFiltered(
             f"{provider} blocked the request ({detail['code']}): {message}",
             hint="Reword the prompt; the filter also blocks some original ones",
             provider=provider,
         )
+        blocked.may_bill = False
+        return blocked
     if isinstance(status, int):
         return error_for_status(status, message, provider=provider, secrets=ctx.secrets)
     # A timeout or dropped connection may follow a billed call: no automatic retry.

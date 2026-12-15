@@ -1,14 +1,19 @@
 """Append-only ledger of paid calls, its monthly rollup (UTC months), and the build history.
 
-`usage.jsonl` has one line per paid call. `history.jsonl`, beside it, has one line per file
-written: the whole sidecar record, so it survives when the file is deleted or overwritten.
+`usage.jsonl` has one line per paid call, failed ones included. `history.jsonl`, beside it,
+has one line per file written (the whole sidecar record, so it survives when the file is
+deleted or overwritten) and one per paid call that built nothing, with the request. `audio/`,
+also beside it, holds the audio of every paid call as the provider returned it.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
+import re
+import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -46,15 +51,40 @@ class UsageLedger:
         return self.path.with_name("history.jsonl")
 
     def record(
-        self, provider: str, model: str, cost: CostEstimate, *, prompt: str | None = None
+        self,
+        provider: str,
+        model: str,
+        cost: CostEstimate,
+        *,
+        prompt: str | None = None,
+        outcome: str = "ok",
+        details: dict[str, Any] | None = None,
     ) -> None:
-        """Record one paid call. The caller redacts `prompt`."""
-        entry = {"ts": self._now().isoformat(), "provider": provider, "model": model}
-        _append(self.path, {**entry, "prompt": prompt, **cost.to_json()})
+        """Record one paid call. The caller redacts `prompt` and `details`."""
+        entry: dict[str, Any] = {"ts": self._now().isoformat()}
+        entry |= {"provider": provider, "model": model, "prompt": prompt, "outcome": outcome}
+        entry |= cost.to_json()
+        _append(self.path, {**entry, **(details or {})})
+
+    def keep_audio(self, data: bytes, fmt: str) -> Path:
+        """Save paid audio as returned, named by its hash, so no later step can lose it."""
+        suffix = fmt if re.fullmatch(r"[a-z0-9]{1,8}", fmt) else "bin"
+        path = self.path.with_name("audio") / f"{hashlib.sha256(data).hexdigest()}.{suffix}"
+        if path.exists():
+            return path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temp = tempfile.mkstemp(dir=path.parent, suffix=".part")  # mode 0600
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+            os.replace(temp, path)
+        finally:
+            Path(temp).unlink(missing_ok=True)
+        return path
 
     def archive(self, record: dict[str, Any]) -> None:
-        """Keep the record of one written file (`AudioResult.to_json()`)."""
-        _append(self.history_path, record)
+        """Add one line to the history: a written file, or a call that built nothing."""
+        _append(self.history_path, {"ts": self._now().isoformat(), **record})
 
     def month_summary(self, *, allowance_usd: float, month: str | None = None) -> UsageSummary:
         month = month or self._now().strftime("%Y-%m")

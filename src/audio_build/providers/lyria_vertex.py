@@ -267,7 +267,9 @@ class LyriaVertexProvider:
         if isinstance(exc, (auth_errors.DefaultCredentialsError, auth_errors.RefreshError)):
             return MissingCredential(error.message, hint=_LOGIN_HINT, provider=self.id)
         if getattr(exc, "code", None) == 400 and _FILTER_WORDS.search(error.message):
-            return ContentFiltered(error.message, hint="Reword the prompt", provider=self.id)
+            blocked = ContentFiltered(error.message, hint="Reword the prompt", provider=self.id)
+            blocked.may_bill = False
+            return blocked
         if isinstance(error, MissingCredential):
             error.hint = _LOGIN_HINT
         elif error.hint and "AI Studio" in error.hint:

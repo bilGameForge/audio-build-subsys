@@ -11,6 +11,7 @@ class AudioBuildError(Exception):
 
     default_code: str = "audio_build_error"
     exit_code: int = 1
+    may_bill: bool = False  # raised by a call that the provider may still charge for
 
     def __init__(
         self,
@@ -88,6 +89,7 @@ class BillingError(AudioBuildError):
 class ContentFiltered(AudioBuildError):
     default_code = "content_filtered"
     exit_code = 4
+    may_bill = True  # unless the provider refused the request outright (HTTP 4xx)
 
 
 class NoAudioReturned(AudioBuildError):
@@ -98,6 +100,7 @@ class NoAudioReturned(AudioBuildError):
 class ProviderError(AudioBuildError):
     default_code = "provider_error"
     exit_code = 5
+    may_bill = True  # unless the provider refused the request outright (HTTP 4xx)
 
 
 class PostProcessError(AudioBuildError):

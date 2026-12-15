@@ -99,4 +99,6 @@ def error_for_status(
         )
     if status in (401, 403):
         return MissingCredential(message, provider=provider, hint="Check the key and its access")
-    return ProviderError(message, provider=provider, retryable=status == 429 or status >= 500)
+    error = ProviderError(message, provider=provider, retryable=status == 429 or status >= 500)
+    error.may_bill = status >= 500
+    return error

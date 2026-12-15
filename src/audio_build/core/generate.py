@@ -6,9 +6,10 @@ import hashlib
 import json
 import os
 import shutil
-from collections.abc import Sequence
-from dataclasses import replace
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
+from typing import Any
 
 from audio_build.config import AppConfig, load_config
 from audio_build.core.budget import Budget
@@ -19,6 +20,7 @@ from audio_build.core.provenance import build_provenance, request_sha256
 from audio_build.core.router import route
 from audio_build.core.usage import UsageLedger
 from audio_build.errors import (
+    AudioBuildError,
     FileExists,
     NoAudioReturned,
     PostProcessError,
@@ -81,23 +83,22 @@ def generate(
     estimate = provider.estimate(req)
     budget.check_and_reserve(estimate, max_cost_usd=req.max_cost_usd, calls=req.spec.variations)
     asked = replace(req, out=replace(req.out, fmt=native))
-    raws = _call(provider, asked, ctx, budget)
+    paid = estimate.basis != "free"
+    call = _PaidCall(ledger, provider.id, model, estimate, req, images, ctx) if paid else None
+    raws = _call(provider, asked, ctx, budget, call)
 
     warnings = [chosen.reason]
-    if estimate.basis != "free":
-        try:
-            ledger.record(
-                provider.id, model, estimate, prompt=ctx.secrets.redact(req.spec.prompt)
-            )
-        except OSError as exc:
-            warnings.append(f"usage was not recorded: {exc}")
+    originals: list[str | None] = [None] * len(raws)
+    if call is not None:
+        originals = call.returned(raws, warnings)
 
-    usable = [(target, raw) for target, raw in zip(targets, raws, strict=False) if raw.data]
+    pairs = zip(targets, raws, originals, strict=False)
+    usable = [(target, raw, original) for target, raw, original in pairs if raw.data]
     if not usable:
         raise NoAudioReturned(f"{provider.id} returned no audio", provider=provider.id)
     if len(usable) < len(targets):
         warnings.append(f"{provider.id} returned {len(usable)} of {len(targets)} variations")
-    for _, raw in usable:
+    for _, raw, _ in usable:
         if raw.fmt != native:
             raise ProviderError(
                 f"{provider.id} returned {raw.fmt}, not {native}",
@@ -106,13 +107,13 @@ def generate(
             )
     loop, bpm = req.spec.loopable, req.spec.bpm
     finished = [
-        (target, raw, finish(raw.data, raw.fmt, req.out, loopable=loop, bpm=bpm))
-        for target, raw in usable
+        (target, raw, original, finish(raw.data, raw.fmt, req.out, loopable=loop, bpm=bpm))
+        for target, raw, original in usable
     ]
 
     cost = _per_file(estimate, len(finished))
     results = []
-    for target, raw, done in finished:
+    for target, raw, original, done in finished:
         info = done.info
         notes = [*warnings, *(f"filtered: {reason}" for reason in raw.filtered), *done.warnings]
         if note := raw.provider_meta.get("note"):
@@ -144,7 +145,7 @@ def generate(
             warnings=tuple(ctx.secrets.redact(n) for n in notes),
         )
         save(result, done.data, overwrite=req.out.overwrite)
-        results.append(archived(result, ledger))
+        results.append(archived(result, ledger, original=original))
     return results
 
 
@@ -187,16 +188,99 @@ def _targets(req: AudioRequest, root: OutputRoot) -> list[Path]:
     return targets
 
 
+@dataclass(frozen=True)
+class _PaidCall:
+    """What to write down about one paid request, however it ends."""
+
+    ledger: UsageLedger
+    provider: str
+    model: str
+    estimate: CostEstimate
+    req: AudioRequest
+    image_hashes: list[str]
+    ctx: RunContext
+
+    def returned(self, raws: Sequence[RawAudio], warnings: list[str]) -> list[str | None]:
+        """Keep the audio and record the call; the saved copy of each raw, if any."""
+        kept: list[str | None] = []
+        for raw in raws:
+            try:
+                path = str(self.ledger.keep_audio(raw.data, raw.fmt)) if raw.data else None
+            except OSError as exc:
+                path = None
+                warnings.append(f"the original audio was not kept: {exc}")
+            kept.append(path)
+        details: dict[str, Any] = {"audio": [path for path in kept if path]}
+        outcome = "ok" if any(raw.data for raw in raws) else "no_audio"
+        if problem := self._write(outcome, self.estimate, details):
+            warnings.append(problem)
+        return kept
+
+    def failed(self, exc: BaseException) -> None:
+        """Record a call that raised. Refusals that cannot have been billed cost 0."""
+        if isinstance(exc, AudioBuildError) and exc.exit_code in (2, 3):
+            return  # refused for the request or the account: nothing was made or charged
+        may_bill = exc.may_bill if isinstance(exc, AudioBuildError) else True
+        cost = (
+            CostEstimate(usd=None, credits=None, basis="unknown")
+            if may_bill
+            else CostEstimate(usd=0.0, credits=None, basis="free")
+        )
+        message = self.ctx.secrets.redact(f"{type(exc).__name__}: {exc}")
+        details = {"error": message, "estimated_usd": self.estimate.usd}
+        if problem := self._write("error", cost, details):
+            self.ctx.log.warning(problem)  # never hide the original error
+
+    def _write(self, outcome: str, cost: CostEstimate, details: dict[str, Any]) -> str | None:
+        redact = self.ctx.secrets.redact
+        if outcome != "ok":
+            # No file will carry this request's settings, so write them all down.
+            spec = {f.name: getattr(self.req.spec, f.name) for f in fields(self.req.spec)}
+            spec["images"] = self.image_hashes
+            text = redact(json.dumps(spec, default=_plain))
+            details = {**details, "request": json.loads(text)}
+        try:
+            prompt = redact(self.req.spec.prompt)
+            self.ledger.record(
+                self.provider,
+                self.model,
+                cost,
+                prompt=prompt,
+                outcome=outcome,
+                details=details,
+            )
+            if outcome != "ok":
+                entry = {"provider": self.provider, "model": self.model, "prompt": prompt}
+                self.ledger.archive(
+                    {**entry, "outcome": outcome, "cost": cost.to_json(), **details}
+                )
+        except OSError as exc:
+            return f"usage was not recorded: {exc}"
+        return None
+
+
+def _plain(value: Any) -> Any:
+    """For JSON: the request's read-only mappings become dicts, anything else text."""
+    return dict(value) if isinstance(value, Mapping) else str(value)
+
+
 def _call(
-    provider: Provider, req: AudioRequest, ctx: RunContext, budget: BudgetProtocol
+    provider: Provider,
+    req: AudioRequest,
+    ctx: RunContext,
+    budget: BudgetProtocol,
+    call: _PaidCall | None,
 ) -> Sequence[RawAudio]:
     policy = ctx.retry
     attempt = 1
     while True:
         try:
             return provider.generate(req, ctx)
-        except ProviderError as exc:
-            if not exc.retryable or attempt >= policy.max_attempts:
+        except BaseException as exc:
+            if call is not None:
+                call.failed(exc)
+            retry = isinstance(exc, ProviderError) and exc.retryable
+            if not retry or attempt >= policy.max_attempts:
                 raise
         ctx.sleep(policy.base_delay_s * policy.backoff_factor ** (attempt - 1))
         budget.check_and_reserve(_RETRY_COST, calls=req.spec.variations)
@@ -219,10 +303,13 @@ def _redacted(provenance: Provenance, secrets: SecretSource) -> Provenance:
     )
 
 
-def archived(result: AudioResult, ledger: UsageLedger) -> AudioResult:
+def archived(
+    result: AudioResult, ledger: UsageLedger, *, original: str | None = None
+) -> AudioResult:
     """Add the file's record to the history. A failure warns; the file is already saved."""
     try:
-        ledger.archive(result.to_json())
+        extra = {"original": original} if original else {}
+        ledger.archive({**result.to_json(), **extra})
     except OSError as exc:
         return replace(result, warnings=(*result.warnings, f"history was not recorded: {exc}"))
     return result

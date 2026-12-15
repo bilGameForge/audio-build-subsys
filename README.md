@@ -106,9 +106,17 @@ Call `list_audio_providers` first — it is free and shows which kinds can be ge
 
 ## Provenance and licensing
 
-A copy of every file's record (prompt, model, cost) is also appended to
-`~/.local/share/audio-build/history.jsonl`, so it outlives the file. Paid calls, with their
-prompts, are in `usage.jsonl` beside it.
+A permanent record is kept in `~/.local/share/audio-build/`. Back up that folder; nothing
+else does.
+
+| Path | Holds |
+|---|---|
+| `history.jsonl` | Every file written (prompt, model, cost), and every paid call that built nothing, with its request |
+| `usage.jsonl` | Every paid call and how it ended (`ok`, `no_audio`, `error`) |
+| `audio/` | The audio of every paid generation as the provider adapter returned it, before processing |
+
+A call that may have been billed (timeout, server error) has an unknown cost, not zero.
+`audio/` is never pruned and a full song in WAV is tens of megabytes.
 
 Every generated file gets a `.audio.json` sidecar with provider, model, prompt hash,
 cost estimate, watermark flag, and `license_ref`. Google output carries a
