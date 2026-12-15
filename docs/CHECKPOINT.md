@@ -1,6 +1,6 @@
 ---
-status: BLOCKED on owner — Google billing
-next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` (paid, ~$0.20; ask first)
+status: v1 done; live tests pass except Vertex
+next: owner listens to outputs and picks the next item under Open; no work in progress
 ---
 
 # Checkpoint — audio-build — 2026-12-14
@@ -12,7 +12,7 @@ next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --t
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria`; `ffmpeg`, `gcloud` on PATH.
 
 ## Open
-- **Live tests are blocked:** 2026-12-14, LV1–LV3, LV6, LV8 all got HTTP 403 "billing account has a payment or verification issue" (raised as `BillingError`). Owner to fix at aistudio.google.com/billing and check that the key's project is linked to that billing account.
+- **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
 - **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
 - **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
@@ -23,7 +23,7 @@ next: after the owner fixes billing, `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --t
 ## Owner decisions
 - Standing: commit and push straight to `main`, no PRs.
 - 2026-12-10: Lyria RealTime (`lyria-live`, Task 8) and Flow Music (Task 12) dropped from v1.
-- Paid calls need a go-ahead each session. About $1.30 spent so far (list-price estimate).
+- Paid calls need a go-ahead each session. About $1.50 spent so far (list-price estimate).
 
 ## State
 - API key is in `~/.config/audio-build/credentials.toml`; never print it.
