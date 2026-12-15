@@ -21,6 +21,7 @@ next: owner listens to outputs and picks the next item under Open; no work in pr
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
 
 ## Owner decisions
+- 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`.
 - Standing: commit and push straight to `main`, no PRs.
 - 2026-12-10: Lyria RealTime (`lyria-live`, Task 8) and Flow Music (Task 12) dropped from v1.
 - Paid calls need a go-ahead each session. About $1.50 spent so far (list-price estimate).

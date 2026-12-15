@@ -19,6 +19,13 @@ UNKNOWN = CostEstimate(usd=None, credits=None, basis="unknown")
 _FREE = CostEstimate(usd=0.0, credits=None, basis="free")  # counts the call only
 
 
+def _text(input: Any) -> str:
+    """The words of a question, without any attached audio."""
+    if isinstance(input, str):
+        return input
+    return "\n".join(part["text"] for part in input if part.get("type") == "text")
+
+
 def ask_json(
     ctx: RunContext,
     *,
@@ -47,7 +54,7 @@ def ask_json(
         except Exception as exc:  # the SDK boundary
             raise map_error(exc, ctx, provider=PROVIDER) from None
         if ledger is not None:
-            ledger.record(PROVIDER, model, UNKNOWN)
+            ledger.record(PROVIDER, model, UNKNOWN, prompt=ctx.secrets.redact(_text(input)))
         try:
             return check(json.loads(response.output_text or ""))
         except (ValueError, TypeError, KeyError) as exc:

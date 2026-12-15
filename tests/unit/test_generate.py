@@ -369,3 +369,22 @@ def test_clipping_in_the_source_is_still_reported_after_normalizing(tmp_path):
     assert result.peak_dbfs < -1
     assert result.clipped
     assert "audio is clipped at full scale" in result.warnings
+
+
+def test_history_keeps_prompt_model_and_cost_after_the_files_are_gone(tmp_path):
+    run = Run(tmp_path)
+    (result,) = run("a.wav", prompt="first")
+    run("a.wav", prompt="second", out={"overwrite": True})
+    result.path.unlink()
+    result.sidecar.unlink()
+    lines = run.ledger.history_path.read_text().splitlines()
+    records = [json.loads(line)["provenance"] for line in lines]
+    assert [r["prompt"] for r in records] == ["first", "second"]
+    assert all(r["model"] == "fake-1" and "usd" in r["cost"] for r in records)
+
+
+def test_history_failure_warns_and_keeps_the_file(tmp_path):
+    run = Run(tmp_path)
+    run.ledger.history_path.mkdir(parents=True)  # a directory cannot be appended to
+    (result,) = run("a.wav")
+    assert result.path.is_file() and "history was not recorded" in result.warnings[-1]

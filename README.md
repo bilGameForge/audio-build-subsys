@@ -106,6 +106,10 @@ Call `list_audio_providers` first — it is free and shows which kinds can be ge
 
 ## Provenance and licensing
 
+A copy of every file's record (prompt, model, cost) is also appended to
+`~/.local/share/audio-build/history.jsonl`, so it outlives the file. Paid calls, with their
+prompts, are in `usage.jsonl` beside it.
+
 Every generated file gets a `.audio.json` sidecar with provider, model, prompt hash,
 cost estimate, watermark flag, and `license_ref`. Google output carries a
 [SynthID](https://deepmind.google/technologies/synthid/) watermark.

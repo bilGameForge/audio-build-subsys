@@ -21,8 +21,8 @@ from audio_build.config import AppConfig, load_config
 from audio_build.core import build as _build
 from audio_build.core.audio import AudioInfo, probe_audio
 from audio_build.core.build import BuildPlan, BuildReport
+from audio_build.core.generate import archived, save, shared_budget
 from audio_build.core.generate import generate as _generate
-from audio_build.core.generate import save, shared_budget
 from audio_build.core.paths import OutputRoot, sidecar_path
 from audio_build.core.post import finish
 from audio_build.core.router import provider_infos
@@ -328,7 +328,7 @@ def post_process(
         warnings=(*warnings, *done.warnings),
     )
     save(result, done.data, overwrite=overwrite)
-    return result
+    return archived(result, session.ledger)
 
 
 def providers(session: Session) -> list[ProviderInfo]:

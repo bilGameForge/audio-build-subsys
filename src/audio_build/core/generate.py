@@ -86,7 +86,9 @@ def generate(
     warnings = [chosen.reason]
     if estimate.basis != "free":
         try:
-            ledger.record(provider.id, model, estimate)
+            ledger.record(
+                provider.id, model, estimate, prompt=ctx.secrets.redact(req.spec.prompt)
+            )
         except OSError as exc:
             warnings.append(f"usage was not recorded: {exc}")
 
@@ -142,7 +144,7 @@ def generate(
             warnings=tuple(ctx.secrets.redact(n) for n in notes),
         )
         save(result, done.data, overwrite=req.out.overwrite)
-        results.append(result)
+        results.append(archived(result, ledger))
     return results
 
 
@@ -215,6 +217,15 @@ def _redacted(provenance: Provenance, secrets: SecretSource) -> Provenance:
         prompt=None if provenance.prompt is None else secrets.redact(provenance.prompt),
         lyrics=None if provenance.lyrics is None else secrets.redact(provenance.lyrics),
     )
+
+
+def archived(result: AudioResult, ledger: UsageLedger) -> AudioResult:
+    """Add the file's record to the history. A failure warns; the file is already saved."""
+    try:
+        ledger.archive(result.to_json())
+    except OSError as exc:
+        return replace(result, warnings=(*result.warnings, f"history was not recorded: {exc}"))
+    return result
 
 
 def save(result: AudioResult, data: bytes, *, overwrite: bool) -> None:

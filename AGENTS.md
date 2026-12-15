@@ -1,0 +1,11 @@
+# Agent instructions for audio-build
+
+## Keep a full record of everything built
+
+- Never discard a `.audio.json` sidecar, `audio.lock.json`, `usage.jsonl` or `history.jsonl`.
+  When you copy, move or save audio, take its sidecar with it.
+- Every code path that writes an audio file must call `archived()` (`core/generate.py`), and
+  every paid call must call `UsageLedger.record()` with the prompt.
+- Paid test or trial output goes to a permanent folder, never only to a temporary one. Live
+  tests do this through `tests/live/conftest.py` (default `~/audio-build-samples/`).
+- This repository is public: do not commit archives, ledgers or machine names.

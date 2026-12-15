@@ -1,4 +1,8 @@
-"""Append-only ledger of paid calls and its monthly rollup (UTC months)."""
+"""Append-only ledger of paid calls, its monthly rollup (UTC months), and the build history.
+
+`usage.jsonl` has one line per paid call. `history.jsonl`, beside it, has one line per file
+written: the whole sidecar record, so it survives when the file is deleted or overwritten.
+"""
 
 from __future__ import annotations
 
@@ -10,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from audio_build.models import CostEstimate
 
@@ -36,19 +41,20 @@ class UsageLedger:
         self.path = path.expanduser()
         self._clock = clock
 
-    def record(self, provider: str, model: str, cost: CostEstimate) -> None:
-        """Append one line with a single O_APPEND write, so writers do not interleave."""
+    @property
+    def history_path(self) -> Path:
+        return self.path.with_name("history.jsonl")
+
+    def record(
+        self, provider: str, model: str, cost: CostEstimate, *, prompt: str | None = None
+    ) -> None:
+        """Record one paid call. The caller redacts `prompt`."""
         entry = {"ts": self._now().isoformat(), "provider": provider, "model": model}
-        line = json.dumps({**entry, **cost.to_json()}, sort_keys=True).encode() + b"\n"
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(self.path, os.O_RDWR | os.O_APPEND | os.O_CREAT, 0o600)
-        try:
-            size = os.fstat(fd).st_size
-            if size and os.pread(fd, 1, size - 1) != b"\n":  # earlier write was cut off
-                line = b"\n" + line
-            os.write(fd, line)
-        finally:
-            os.close(fd)
+        _append(self.path, {**entry, "prompt": prompt, **cost.to_json()})
+
+    def archive(self, record: dict[str, Any]) -> None:
+        """Keep the record of one written file (`AudioResult.to_json()`)."""
+        _append(self.history_path, record)
 
     def month_summary(self, *, allowance_usd: float, month: str | None = None) -> UsageSummary:
         month = month or self._now().strftime("%Y-%m")
@@ -85,6 +91,20 @@ class UsageLedger:
 
     def _now(self) -> datetime:
         return datetime.fromtimestamp(self._clock(), tz=timezone.utc)
+
+
+def _append(path: Path, entry: dict[str, Any]) -> None:
+    """Append one line with a single O_APPEND write, so writers do not interleave."""
+    line = json.dumps(entry, sort_keys=True).encode() + b"\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        size = os.fstat(fd).st_size
+        if size and os.pread(fd, 1, size - 1) != b"\n":  # earlier write was cut off
+            line = b"\n" + line
+        os.write(fd, line)
+    finally:
+        os.close(fd)
 
 
 def _parse(line: bytes) -> tuple[str, float | None, float | None]:
