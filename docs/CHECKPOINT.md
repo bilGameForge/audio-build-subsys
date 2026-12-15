@@ -8,8 +8,11 @@ next: no work in progress; owner picks an item under Open. Baseline: `./scripts/
 **Status:** all v1 tasks built (plan: `specs/001-audio-build/plan.md`; Tasks 8 and 12 dropped by the owner). What is left is checking against the real services.
 
 - **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`, pushed to `origin`.
-- **Baseline (2026-12-14):** `./scripts/verify.sh` → ruff and mypy clean, **418 passed, 7 skipped, 7 deselected**.
+- **Baseline (2026-12-14, on the code of `d063662`; only docs changed since):** `./scripts/verify.sh` → ruff and mypy clean, **418 passed, 7 skipped, 7 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria`; `ffmpeg`, `gcloud` on PATH.
+
+## Next
+Nothing is waiting on the agent. Suggested to the owner, not yet answered: skip the Omni `sfx` provider and the Vertex test for now, and use the tool on a real project (offer: draft its `audio.toml` and show the estimated cost with `audio-build plan` before generating anything).
 
 ## Open
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
