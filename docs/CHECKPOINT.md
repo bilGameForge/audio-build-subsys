@@ -1,6 +1,6 @@
 ---
 status: v1 done; record gaps closed; live tests pass except Vertex
-next: no work in progress; owner listens to the live samples and presets, then picks an item under Open. Baseline: `./scripts/verify.sh`
+next: no work in progress; owner picks an item under Open. Baseline: `./scripts/verify.sh`
 ---
 
 # Checkpoint — audio-build — 2026-12-14
@@ -16,7 +16,7 @@ next: no work in progress; owner listens to the live samples and presets, then p
 - **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
 - **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
-- **Not tried:** nobody has listened to the procedural presets (`~/audio-build-samples/2026-12-14-presets/`, all 8) or the live samples (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
+- **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
 - **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder is not backed up, `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
 - **Owner to decide:** whether to add an Omni `sfx` provider after listening to the test effects.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
