@@ -13,6 +13,8 @@ next: owner listens to projects/last-light and sets up Vertex
 1. The owner listens to `projects/last-light/assets/` (11 sounds built 2026-12-19, 8 paid, about $0.84, 0 failed).
    Flagged clipped at the source: `theme`, `storm_bed`, `lamp_lit`. Below -16 LUFS (peak limit):
    `iron_door`, `rain_window`, `keeper_intro`. No further paid call is approved.
+   The owner started playing them on 2026-12-19; no verdict yet. Usage for 2026-12: $0.88, 9 paid calls
+   (list-price estimate).
 2. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
 3. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
 
