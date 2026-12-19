@@ -36,8 +36,8 @@ next: owner sets up Vertex
   `docs/diagrams/`. A new doc must be listed in `DOCS` in `site-src/gen_index.py` (a test checks).
 
 - **Daily backup (2026-12-19, owner's request):** a systemd user timer on the owner's machine (`audio-build-backup.timer`,
-  outside this repo) copies the data folder and `~/audio-build-samples/` to a second machine, deleting nothing.
-  First run verified by checksum (13 and 22 files).
+  outside this repo) copies the data folder, `~/audio-build-samples/` and `projects/` to a second machine, deleting nothing.
+  Verified by checksum (13, 22 and 27 files). A project outside this repo is not covered.
 - **Vertex walkthrough given (2026-12-19):** owner has not run it. A third-party listing says `lyria-002` shuts down
   2027-01-28; no Google notice found. Check before spending time on Vertex.
 
