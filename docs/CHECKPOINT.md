@@ -19,7 +19,7 @@ next: owner sets up Vertex
 - **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
-- **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder is not backed up, `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
+- **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder has only a one-off backup (below), `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
 - **`omni-sfx` added (2026-12-19, owner's request):** three real 3 s calls in the trial build, judged good by ear; LV9 live test is `tests/live/test_omni_sfx_live.py`.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
 
@@ -34,6 +34,11 @@ next: owner sets up Vertex
 
 - **Docs suite (2026-12-19):** user, system and developer docs under `docs/` (index `docs/README.md`), diagrams in
   `docs/diagrams/`. A new doc must be listed in `DOCS` in `site-src/gen_index.py` (a test checks).
+
+- **Data folder backed up (2026-12-19, owner's request):** one-off copy to a second machine, checksums matched
+  (13 files, 76 MB). Not automatic; re-copy after new paid calls. `~/audio-build-samples/` is not included.
+- **Vertex walkthrough given (2026-12-19):** owner has not run it. A third-party listing says `lyria-002` shuts down
+  2027-01-28; no Google notice found. Check before spending time on Vertex.
 
 ## Owner decisions
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".
