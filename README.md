@@ -13,7 +13,7 @@ Multi-provider AI audio toolkit. AI coding agents and humans use the same three 
 | `lyria` | song, music, stinger, ambience | `GEMINI_API_KEY` | no |
 | `gemini-tts` | speech | `GEMINI_API_KEY` | no |
 | `procedural` | sfx | none | yes |
-| `omni-sfx` | sfx (realistic foley) | `GEMINI_API_KEY`, `ffmpeg` | no (unverified live) |
+| `omni-sfx` | sfx (realistic foley) | `GEMINI_API_KEY`, `ffmpeg` | no |
 | `fake` | all | none | yes (tests / dry-runs) |
 | `lyria-vertex` | music, ambience | ADC + GCP project | no (unverified live) |
 

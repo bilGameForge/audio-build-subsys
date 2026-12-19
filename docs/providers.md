@@ -100,7 +100,7 @@ Output is deterministic: the same prompt + seed always produces byte-identical W
 
 ## `omni-sfx` — Realistic sound effects via Gemini Omni
 
-**Status: built and tested against a mocked network; no real call since it was added.**
+**Status: three real 3 s effects built on 2026-12-19; other lengths untried.**
 
 **Kinds:** sfx
 **Auth:** `GEMINI_API_KEY`; needs `ffmpeg`

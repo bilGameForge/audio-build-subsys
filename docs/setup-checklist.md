@@ -41,13 +41,14 @@ Vertex needs **no API key** and no service-account key file for local use.
   apply to the bill are unchecked. Check Cloud Billing after the first call.
 - Google's model page listed `lyria-002` as generally available (searched 2026-12-19). One
   third-party listing gives a shutdown date of 2027-01-28; no Google notice was found.
-- `omni-sfx` has made no real call since it was added. Only 3 s was tried in the earlier spike.
+- `omni-sfx` built three real 3 s effects in the trial project; they are not yet judged by ear.
+  Other lengths are untried.
 
 ## Built so far
 
 - v1: CLI, MCP server, library; `lyria`, `gemini-tts`, `procedural`, `fake`, `lyria-vertex`.
 - 2026-12-19: `omni-sfx` provider, `scripts/setup-vertex.sh`, the trial project
-  [`projects/last-light`](../projects/last-light/README.md) (three free effects built).
+  [`projects/last-light`](../projects/last-light/README.md) (all 11 sounds built).
 
 Per-file records are in each project's `assets/` (sidecars, `audio.lock.json`) and in
 `~/.local/share/audio-build/` (`history.jsonl`, `usage.jsonl`, `audio/`).

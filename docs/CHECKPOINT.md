@@ -1,6 +1,6 @@
 ---
-status: omni-sfx added, trial project set up; paid trial build and Vertex login pending
-next: get the owner's go-ahead for the paid build of projects/last-light (about $0.84)
+status: trial project built with real calls, omni-sfx included; Vertex login pending
+next: owner listens to projects/last-light and sets up Vertex
 ---
 
 # Checkpoint — audio-build — 2026-12-19
@@ -10,8 +10,9 @@ next: get the owner's go-ahead for the paid build of projects/last-light (about 
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-1. Paid trial (needs a go-ahead): `audio-build build audio.toml` in `projects/last-light`, about $0.84;
-   three free effects are already built. Then the owner listens.
+1. The owner listens to `projects/last-light/assets/` (11 sounds built 2026-12-19, 8 paid, about $0.84, 0 failed).
+   Flagged clipped at the source: `theme`, `storm_bed`, `lamp_lit`. Below -16 LUFS (peak limit):
+   `iron_door`, `rain_window`, `keeper_intro`. No further paid call is approved.
 2. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
 3. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
 
@@ -22,7 +23,7 @@ next: get the owner's go-ahead for the paid build of projects/last-light (about 
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
 - **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder is not backed up, `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
-- **`omni-sfx` added (2026-12-19, owner's request):** no real call since; LV9 live test is `tests/live/test_omni_sfx_live.py`.
+- **`omni-sfx` added (2026-12-19, owner's request):** three real 3 s calls in the trial build, not yet judged by ear; LV9 live test is `tests/live/test_omni_sfx_live.py`.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
 
 ## Owner decisions
