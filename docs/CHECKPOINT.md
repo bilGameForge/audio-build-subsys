@@ -6,7 +6,7 @@ next: owner sets up Vertex
 # Checkpoint — audio-build — 2026-12-19
 
 - **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
-- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **435 passed, 7 skipped, 8 deselected**.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **440 passed, 7 skipped, 8 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
@@ -27,6 +27,10 @@ next: owner sets up Vertex
   owner said "they all sound good". Nothing to redo, including those flagged clipped at source (`theme`, `storm_bed`,
   `lamp_lit`) or below -16 LUFS (`iron_door`, `rain_window`, `keeper_intro`). Usage for 2026-12: $0.88, 9 paid calls
   (list-price estimate). No further paid call is approved.
+
+- **Pages site (2026-12-19, owner's request):** `docs/index.html`, built by `site-src/` (`npm ci && npm run build`,
+  `gen_index.py`, `gen_art.py`); `tests/unit/test_pages_site.py` keeps counts in step. GitHub Pages is **not enabled**
+  on the repo yet. `npm audit`: 2 low (KaTeX).
 
 ## Owner decisions
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".

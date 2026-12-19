@@ -6,6 +6,8 @@ Multi-provider AI audio toolkit. AI coding agents and humans use the same three 
 - **MCP server** `audio-build-mcp` — stdio server for Claude Code, Cursor, and other MCP hosts
 - **Python library** `audio_build` — the same core in your own scripts
 
+Project site source: [docs/index.html](docs/index.html).
+
 ## Providers (v1)
 
 | ID | Kinds | Auth | Offline |
@@ -129,6 +131,8 @@ content-filter rules.
 
 ## Docs
 
+- [docs/purpose.md](docs/purpose.md), [docs/architecture.md](docs/architecture.md),
+  [docs/how-to.md](docs/how-to.md), [docs/TESTING.md](docs/TESTING.md)
 - [docs/quickstart.md](docs/quickstart.md) — full setup and first generation
 - [docs/providers.md](docs/providers.md) — provider reference
 - [docs/licensing.md](docs/licensing.md) — commercial use, SynthID, content filters

@@ -1,0 +1,34 @@
+:root{--bg:#050811;--panel:rgba(11,20,40,.88);--cyan:#00e5ff;--blue:#38bdf8;--text:#f0f6fc;--muted:#94a3b8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;
+  background-image:radial-gradient(circle at 50% 0%,rgba(0,229,255,.14),transparent 55%),
+  linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);
+  background-size:100% 100%,96px 96px,96px 96px}
+main{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--blue)}
+section{margin-top:56px}
+h2{border-bottom:1px solid rgba(0,229,255,.3);padding-bottom:6px}
+header.hero{text-align:center;padding-top:24px}
+header.hero img{max-width:100%;height:auto}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.card,.stats span{background:var(--panel);border:1px solid rgba(0,229,255,.35);border-radius:12px;padding:12px 16px}
+.card:hover{box-shadow:0 0 18px rgba(0,229,255,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+button,.btn{background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;text-decoration:none}
+button[aria-pressed=true]{background:var(--cyan);color:var(--bg)}
+input[type=search]{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--blue);background:var(--bg);color:var(--text);font:inherit;margin-bottom:10px}
+pre{background:var(--panel);border-radius:10px;padding:14px;overflow-x:auto}
+.recipe{position:relative}.recipe button{position:absolute;top:8px;right:8px}
+figure{margin:0 0 20px}figure img{width:100%;height:auto;border:1px solid rgba(0,229,255,.25);border-radius:10px}
+figcaption{color:var(--muted)}
+.md-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#md-toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+.markdown-body{--bgColor-default:#070d1c;--fgColor-accent:#38bdf8;border-radius:10px;padding:24px;overflow-x:auto}
+.markdown-body li:has(> input[type=checkbox]){list-style:none}
+.markdown-body pre{position:relative}
+.md-copy-code{position:absolute;top:.5rem;right:.5rem}
+.markdown-body pre.mermaid{background:transparent;text-align:center}
+.md-error{color:#f87171}
+@media (max-width:600px){section{margin-top:36px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
