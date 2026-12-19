@@ -1,6 +1,6 @@
 ---
 status: trial project built with real calls, omni-sfx included; Vertex login pending
-next: owner listens to projects/last-light and sets up Vertex
+next: owner sets up Vertex
 ---
 
 # Checkpoint — audio-build — 2026-12-19
@@ -10,13 +10,8 @@ next: owner listens to projects/last-light and sets up Vertex
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-1. The owner listens to `projects/last-light/assets/` (11 sounds built 2026-12-19, 8 paid, about $0.84, 0 failed).
-   Flagged clipped at the source: `theme`, `storm_bed`, `lamp_lit`. Below -16 LUFS (peak limit):
-   `iron_door`, `rain_window`, `keeper_intro`. No further paid call is approved.
-   The owner started playing them on 2026-12-19; no verdict yet. Usage for 2026-12: $0.88, 9 paid calls
-   (list-price estimate).
-2. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
-3. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
+1. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
+2. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
 
 ## Open
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
@@ -25,8 +20,13 @@ next: owner listens to projects/last-light and sets up Vertex
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
 - **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder is not backed up, `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
-- **`omni-sfx` added (2026-12-19, owner's request):** three real 3 s calls in the trial build, not yet judged by ear; LV9 live test is `tests/live/test_omni_sfx_live.py`.
+- **`omni-sfx` added (2026-12-19, owner's request):** three real 3 s calls in the trial build, judged good by ear; LV9 live test is `tests/live/test_omni_sfx_live.py`.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
+
+- **Trial build accepted (2026-12-19):** after playing `projects/last-light/assets/` (11 sounds, 8 paid, about $0.84) the
+  owner said "they all sound good". Nothing to redo, including those flagged clipped at source (`theme`, `storm_bed`,
+  `lamp_lit`) or below -16 LUFS (`iron_door`, `rain_window`, `keeper_intro`). Usage for 2026-12: $0.88, 9 paid calls
+  (list-price estimate). No further paid call is approved.
 
 ## Owner decisions
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".
