@@ -41,7 +41,7 @@ Vertex needs **no API key** and no service-account key file for local use.
   apply to the bill are unchecked. Check Cloud Billing after the first call.
 - Google's model page listed `lyria-002` as generally available (searched 2026-12-19). One
   third-party listing gives a shutdown date of 2027-01-28; no Google notice was found.
-- `omni-sfx` built three real 3 s effects in the trial project; they are not yet judged by ear.
+- `omni-sfx` built three real 3 s effects in the trial project; the owner judged them good by ear.
   Other lengths are untried.
 
 ## Built so far
