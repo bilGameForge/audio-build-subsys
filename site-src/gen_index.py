@@ -57,6 +57,13 @@ DOCS = [
     ("setup-checklist.md", "Setup checklist"),
     ("ultra-plan.md", "Ultra credits"),
 ]
+SUBSYSTEMS = [
+    ("cli", "CLI"),
+    ("mcp", "MCP server"),
+    ("library", "Python library"),
+    ("core", "Core"),
+    ("provider", "Providers"),
+]
 RECIPES = [
     f"git clone https://github.com/{REPO}\ncd audio-build-subsys\nuv sync",
     "uv run audio-build sfx blip --out click.wav",
@@ -80,6 +87,10 @@ def page() -> str:
         f'<a href="{path}" download>raw</a></div>'
         for path, title in DOCS
     )
+    badges = "".join(
+        f'<span><img src="assets/icons/icon-{name}.svg" alt="" width="40" height="40">{label}</span>'
+        for name, label in SUBSYSTEMS
+    )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -98,7 +109,7 @@ def page() -> str:
 <body>
 <main>
 <header class="hero">
-<img src="assets/logo.svg" alt="audio-build" width="1200" height="400">
+<img src="assets/logo.svg" alt="audio-build" width="1200" height="360">
 <p>Music, sound effects and speech for your project, from a CLI, an MCP server or Python.</p>
 <p class="stats"><span>v{VERSION}</span><span>{len(PROVIDERS)} providers</span>
 <span>{len(COMMANDS)} commands</span><span>{len(TOOLS)} MCP tools</span></p>
@@ -107,6 +118,7 @@ def page() -> str:
 </header>
 <section id="start"><h2>Quickstart</h2>{recipes}</section>
 <section><h2>How it works</h2>
+<p class="subsystems">{badges}</p>
 <figure><a href="assets/diagrams/architecture.svg"><img src="assets/diagrams/architecture.svg" alt="CLI, MCP server and library share one core, which calls the providers"></a>
 <figcaption>Three surfaces, one core, pluggable providers. Click to enlarge.</figcaption></figure>
 <figure><a href="assets/diagrams/generate-flow.svg"><img src="assets/diagrams/generate-flow.svg" alt="Route, reserve budget, call, finish, save, archive"></a>

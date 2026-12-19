@@ -3,6 +3,8 @@
 import contextlib
 import json
 import re
+import runpy
+import sys
 from pathlib import Path
 
 from audio_build.cli import main
@@ -50,3 +52,9 @@ def test_version_matches_project() -> None:
     project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     version = re.search(r'^version = "(.+)"', project, re.M)
     assert version and f"<span>v{version.group(1)}</span>" in HTML
+
+
+def test_art_matches_generator(monkeypatch) -> None:
+    monkeypatch.setattr(sys, "path", [str(ROOT / "site-src"), *sys.path])
+    for path, content in runpy.run_path(str(ROOT / "site-src/gen_art.py"))["files"]().items():
+        assert (ROOT / path).read_text(encoding="utf-8") == content, path

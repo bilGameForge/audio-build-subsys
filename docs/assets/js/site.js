@@ -13,10 +13,14 @@ function draw() {
         const card = document.createElement("div");
         const title = document.createElement("code");
         const body = document.createElement("div");
+        const icon = document.createElement("img");
+        icon.src = `assets/icons/icon-${cat}.svg`;
+        icon.alt = "";
+        icon.width = icon.height = 28;
         card.className = "card";
         title.textContent = name;
         body.textContent = `${cat}: ${text}`;
-        card.append(title, body);
+        card.append(icon, title, body);
         return card;
       }),
   );

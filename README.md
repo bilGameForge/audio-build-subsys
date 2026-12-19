@@ -1,3 +1,5 @@
+![audio-build](docs/assets/logo.svg)
+
 # audio-build
 
 Multi-provider AI audio toolkit. AI coding agents and humans use the same three surfaces:

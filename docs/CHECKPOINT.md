@@ -6,7 +6,7 @@ next: owner sets up Vertex
 # Checkpoint — audio-build — 2026-12-19
 
 - **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
-- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **440 passed, 7 skipped, 8 deselected**.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **441 passed, 7 skipped, 8 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
