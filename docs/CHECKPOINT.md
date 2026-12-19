@@ -29,8 +29,8 @@ next: owner sets up Vertex
   (list-price estimate). No further paid call is approved.
 
 - **Pages site (2026-12-19, owner's request):** `docs/index.html`, built by `site-src/` (`npm ci && npm run build`,
-  `gen_index.py`, `gen_art.py`); `tests/unit/test_pages_site.py` keeps counts in step. GitHub Pages is **not enabled**
-  on the repo yet. `npm audit`: 2 low (KaTeX).
+  `gen_index.py`, `gen_art.py`); `tests/unit/test_pages_site.py` keeps counts in step. GitHub Pages **enabled** 2026-12-19
+  (owner: "yes, enable GitHub Pages"), from `main` `/docs`: https://bsommers.github.io/audio-build-subsys/ `npm audit`: 2 low (KaTeX).
 
 - **Docs suite (2026-12-19):** user, system and developer docs under `docs/` (index `docs/README.md`), diagrams in
   `docs/diagrams/`. A new doc must be listed in `DOCS` in `site-src/gen_index.py` (a test checks).
