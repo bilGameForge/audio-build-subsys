@@ -1,0 +1,95 @@
+# Last Light: the whole soundscape of a small invented game. Plan first:
+#   audio-build plan audio.toml
+schema = 1
+output_root = "assets"
+max_cost_usd = 2.00
+
+[defaults]
+fmt = "ogg"
+loudness_lufs = -16
+
+[[asset]]
+id = "theme"
+kind = "music"
+prompt = "Quiet, hopeful theme for a lighthouse puzzle game: solo piano and bowed strings, slow swell"
+out = "music/theme"
+bpm = 72
+loopable = true
+
+[[asset]]
+id = "storm_bed"
+kind = "ambience"
+prompt = "Dark low drone of an approaching storm at sea, distant and restrained, no melody"
+out = "ambience/storm_bed"
+loopable = true
+
+[[asset]]
+id = "lamp_lit"
+kind = "stinger"
+prompt = "A short triumphant brass and bell figure as a great lamp comes alight"
+out = "music/lamp_lit"
+duration_s = 5
+
+[[asset]]
+id = "keeper_intro"
+kind = "speech"
+prompt = "An elderly lighthouse keeper, gravelly and unhurried"
+out = "voice/keeper_intro"
+script = "The lamp has been dark since Tuesday. Tonight, it cannot be."
+voice = "Charon"
+
+[[asset]]
+id = "radio_call"
+kind = "speech"
+prompt = "A worried fishing boat captain on a crackling radio"
+out = "voice/radio_call"
+script = "Station, this is the Marigold. We cannot see your light. Please respond."
+voice = "Kore"
+
+[[asset]]
+id = "ui_click"
+kind = "sfx"
+prompt = "soft UI click"
+out = "sfx/ui_click"
+provider_opts = { preset = "click" }
+
+[[asset]]
+id = "item_found"
+kind = "sfx"
+prompt = "item picked up"
+out = "sfx/item_found"
+provider_opts = { preset = "coin" }
+
+[[asset]]
+id = "lamp_powerup"
+kind = "sfx"
+prompt = "lamp mechanism powering up"
+out = "sfx/lamp_powerup"
+provider_opts = { preset = "powerup" }
+
+[[asset]]
+id = "iron_door"
+kind = "sfx"
+prompt = "A heavy rusty iron door creaking open and clanging shut"
+out = "sfx/iron_door"
+provider = "omni-sfx"
+duration_s = 3
+trim_silence = true
+
+[[asset]]
+id = "rain_window"
+kind = "sfx"
+prompt = "Steady heavy rain lashing a window pane"
+out = "sfx/rain_window"
+provider = "omni-sfx"
+duration_s = 3
+trim_silence = true
+
+[[asset]]
+id = "wave_crash"
+kind = "sfx"
+prompt = "A large ocean wave crashing against rocks"
+out = "sfx/wave_crash"
+provider = "omni-sfx"
+duration_s = 3
+trim_silence = true

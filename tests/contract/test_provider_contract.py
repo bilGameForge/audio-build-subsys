@@ -2,9 +2,13 @@
 
 import base64
 import io
+import shutil
+import subprocess
+import tempfile
 import wave
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 
@@ -84,7 +88,28 @@ def lyria_vertex(*outcomes):
     return provider
 
 
-def gemini_api(provider_class, *outcomes):
+def mp4_bytes(audio=True):
+    """A real tiny MP4, as Omni returns: black video with (or without) a tone."""
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("ffmpeg is needed")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "a.mp4"
+        sound = ["-f", "lavfi", "-i", "sine=frequency=440:duration=0.5"] if audio else []
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=32x32:d=0.5", *sound,
+             "-shortest", str(path)],
+            check=True,
+        )
+        return path.read_bytes()
+
+
+def omni_sfx(*outcomes):
+    from audio_build.providers.omni_sfx import OmniSfxProvider
+
+    return gemini_api(OmniSfxProvider, *outcomes, kind="video", payload=mp4_bytes())
+
+
+def gemini_api(provider_class, *outcomes, kind="audio", payload=None):
     """The real SDK over a mock network, answering in the recorded response shape."""
     pytest.importorskip("google.genai", reason="the Gemini extras need Python 3.11+")
     import httpx2
@@ -95,8 +120,9 @@ def gemini_api(provider_class, *outcomes):
         requests.append(request)
         outcome = queue.pop(0) if queue else "ok"
         if outcome == "ok":
-            audio = {"type": "audio", "mime_type": "audio/wav",
-                     "data": base64.b64encode(wav_bytes()).decode()}
+            mime = "video/mp4" if kind == "video" else "audio/wav"
+            data = payload or wav_bytes()
+            audio = {"type": kind, "mime_type": mime, "data": base64.b64encode(data).decode()}
             return httpx2.Response(200, json={
                 "id": "", "status": "completed", "object": "interaction", "model": "m",
                 "steps": [{"type": "model_output", "content": [audio]}],
@@ -121,6 +147,7 @@ HARNESSES = {
     "lyria": Harness(make=lyria, paid_calls=lambda p: len(p.requests)),
     "lyria-vertex": Harness(make=lyria_vertex, paid_calls=lambda p: len(p.requests)),
     "gemini-tts": Harness(make=gemini_tts, paid_calls=lambda p: len(p.requests)),
+    "omni-sfx": Harness(make=omni_sfx, paid_calls=lambda p: len(p.requests)),
     "procedural": Harness(
         make=ProceduralProvider, paid_calls=lambda p: 0, prompt="coin pickup", remote=False
     ),

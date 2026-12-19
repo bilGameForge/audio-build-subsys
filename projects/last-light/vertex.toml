@@ -1,0 +1,14 @@
+# The same game, one cue through Vertex AI. Needs docs/setup-checklist.md first.
+schema = 1
+output_root = "assets"
+max_cost_usd = 0.10
+
+[[asset]]
+id = "puzzle_loop"
+kind = "music"
+provider = "lyria-vertex"
+prompt = "A gentle original marimba and harp motif for solving a puzzle"
+loopable = true
+fmt = "ogg"
+loudness_lufs = -16
+out = "music/puzzle_loop"

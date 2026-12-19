@@ -62,7 +62,7 @@ def run_ffmpeg(source: Path, target: Path, options: Sequence[str]) -> None:
         )
     command = [ffmpeg, "-v", "error", "-nostdin"]
     kind = source.suffix.lstrip(".").lower()
-    if kind in VALID_FORMATS:  # never let content sniffing pick a playlist demuxer
+    if kind in VALID_FORMATS or kind == "mp4":  # never let content sniffing pick a playlist demuxer
         command += ["-f", kind]
     command += ["-i", f"file:{source.resolve()}"]
     command += ["-vn", *options, f"file:{target.resolve()}"]

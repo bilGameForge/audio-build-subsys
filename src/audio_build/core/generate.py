@@ -95,7 +95,9 @@ def generate(
     pairs = zip(targets, raws, originals, strict=False)
     usable = [(target, raw, original) for target, raw, original in pairs if raw.data]
     if not usable:
-        raise NoAudioReturned(f"{provider.id} returned no audio", provider=provider.id)
+        notes = [str(r.provider_meta["note"]) for r in raws if r.provider_meta.get("note")]
+        message = "; ".join([f"{provider.id} returned no audio", *notes])
+        raise NoAudioReturned(ctx.secrets.redact(message), provider=provider.id)
     if len(usable) < len(targets):
         warnings.append(f"{provider.id} returned {len(usable)} of {len(targets)} variations")
     for _, raw, _ in usable:
@@ -203,6 +205,7 @@ class _PaidCall:
     def returned(self, raws: Sequence[RawAudio], warnings: list[str]) -> list[str | None]:
         """Keep the audio and record the call; the saved copy of each raw, if any."""
         kept: list[str | None] = []
+        sources: list[str] = []
         for raw in raws:
             try:
                 path = str(self.ledger.keep_audio(raw.data, raw.fmt)) if raw.data else None
@@ -210,7 +213,14 @@ class _PaidCall:
                 path = None
                 warnings.append(f"the original audio was not kept: {exc}")
             kept.append(path)
+            if raw.source:  # what the audio was taken from was paid for too
+                try:
+                    sources.append(str(self.ledger.keep_audio(*raw.source)))
+                except OSError as exc:
+                    warnings.append(f"the source file was not kept: {exc}")
         details: dict[str, Any] = {"audio": [path for path in kept if path]}
+        if sources:
+            details["sources"] = sources
         outcome = "ok" if any(raw.data for raw in raws) else "no_audio"
         if problem := self._write(outcome, self.estimate, details):
             warnings.append(problem)

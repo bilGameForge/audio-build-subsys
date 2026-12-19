@@ -98,6 +98,27 @@ Output is deterministic: the same prompt + seed always produces byte-identical W
 
 ---
 
+## `omni-sfx` — Realistic sound effects via Gemini Omni
+
+**Status: built and tested against a mocked network; no real call since it was added.**
+
+**Kinds:** sfx
+**Auth:** `GEMINI_API_KEY`; needs `ffmpeg`
+**Watermark:** SynthID
+**License:** [Gemini API terms](https://ai.google.dev/gemini-api/terms)
+
+`gemini-omni-1.2-flash` makes a 720p video and its audio track is kept as 48 kHz WAV. About
+$0.07 per second of video, so $0.21 for the default 3 s; `--duration` takes 3 to 15 (only 3
+was tried live). One request took over 4 minutes in the spike. Never a default route: ask with
+`--provider omni-sfx`. The video is kept beside the ledger in `audio/`. In the spike the
+results varied (rain was good, others sounded like something else), so listen before using.
+
+```bash
+audio-build sfx "a heavy iron door slams" --provider omni-sfx --out door.wav
+```
+
+---
+
 ## `fake` — Test double
 
 **Kinds:** all (except `live`)  

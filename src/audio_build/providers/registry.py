@@ -19,6 +19,7 @@ BUILTINS: dict[str, tuple[str, str, str | None]] = {
     "gemini-tts": ("audio_build.providers.gemini_tts", "GeminiTtsProvider", "speech"),
     "lyria": ("audio_build.providers.lyria", "LyriaProvider", "lyria"),
     "lyria-vertex": ("audio_build.providers.lyria_vertex", "LyriaVertexProvider", "vertex"),
+    "omni-sfx": ("audio_build.providers.omni_sfx", "OmniSfxProvider", "sfx"),
     "procedural": ("audio_build.providers.procedural", "ProceduralProvider", None),
 }
 

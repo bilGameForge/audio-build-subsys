@@ -13,11 +13,13 @@ Multi-provider AI audio toolkit. AI coding agents and humans use the same three 
 | `lyria` | song, music, stinger, ambience | `GEMINI_API_KEY` | no |
 | `gemini-tts` | speech | `GEMINI_API_KEY` | no |
 | `procedural` | sfx | none | yes |
+| `omni-sfx` | sfx (realistic foley) | `GEMINI_API_KEY`, `ffmpeg` | no (unverified live) |
 | `fake` | all | none | yes (tests / dry-runs) |
 | `lyria-vertex` | music, ambience | ADC + GCP project | no (unverified live) |
 
 Default routes: `song/music/stinger/ambience → lyria`, `speech → gemini-tts`,
-`sfx → procedural`. `lyria-vertex` is used only when asked for. Override per request with `--provider` or in
+`sfx → procedural`. `omni-sfx` and `lyria-vertex` are used only when asked for
+([setup checklist](docs/setup-checklist.md)). Override per request with `--provider` or in
 `~/.config/audio-build/config.toml`.
 
 ## Install

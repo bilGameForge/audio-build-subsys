@@ -72,6 +72,13 @@ prohibited-use policy raise `ContentFiltered`. The TTS models do not expose a
 
 ---
 
+## `omni-sfx` — Gemini Omni audio {#omni-sfx}
+
+The Gemini API terms apply, as for `lyria`; the audio comes from a generated video and carries
+SynthID. Read the terms before shipping it.
+
+---
+
 ## `procedural` — Offline SFX synth {#procedural}
 
 The procedural synth generates audio entirely in Python from parameterised waveforms.

@@ -28,6 +28,7 @@ VENDOR_MODULE_ALLOWLIST: dict[str, set[str]] = {
 CONCRETE_PROVIDER_MODULES = {
     "lyria",
     "lyria_vertex",
+    "omni_sfx",
     "gemini_tts",
     "procedural",
     "fake",

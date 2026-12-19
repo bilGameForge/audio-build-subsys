@@ -319,6 +319,7 @@ class RawAudio:
     seed: int | None = None
     filtered: tuple[str, ...] = ()
     provider_meta: Mapping[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+    source: tuple[bytes, str] | None = None  # paid bytes `data` came from, and their suffix
 
     def __post_init__(self) -> None:
         if self.fmt not in VALID_FORMATS:

@@ -1,18 +1,19 @@
 ---
-status: v1 done; record gaps closed; live tests pass except Vertex
-next: no work in progress; owner picks an item under Open. Baseline: `./scripts/verify.sh`
+status: omni-sfx added, trial project set up; paid trial build and Vertex login pending
+next: get the owner's go-ahead for the paid build of projects/last-light (about $0.84)
 ---
 
-# Checkpoint — audio-build — 2026-12-14
+# Checkpoint — audio-build — 2026-12-19
 
-**Status:** all v1 tasks built (plan: `specs/001-audio-build/plan.md`; Tasks 8 and 12 dropped by the owner). What is left is checking against the real services.
-
-- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`, pushed to `origin`.
-- **Baseline (2026-12-14, on the code of `d063662`; only docs changed since):** `./scripts/verify.sh` → ruff and mypy clean, **418 passed, 7 skipped, 7 deselected**.
-- **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria`; `ffmpeg`, `gcloud` on PATH.
+- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **435 passed, 7 skipped, 8 deselected**.
+- **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-Nothing is waiting on the agent. Suggested to the owner, not yet answered: skip the Omni `sfx` provider and the Vertex test for now, and use the tool on a real project (offer: draft its `audio.toml` and show the estimated cost with `audio-build plan` before generating anything).
+1. Paid trial (needs a go-ahead): `audio-build build audio.toml` in `projects/last-light`, about $0.84;
+   three free effects are already built. Then the owner listens.
+2. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
+3. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
 
 ## Open
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
@@ -21,14 +22,14 @@ Nothing is waiting on the agent. Suggested to the owner, not yet answered: skip 
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
 - **Record gaps closed (2026-12-14):** failed, empty and assist calls are recorded; paid audio is kept in `audio/` beside the ledger; assist cost comes from token counts (doubled 2027 price). Not exercised with a real call. Left: the data folder is not backed up, `audio/` is never pruned, a stinger keeps only the cut clip, and audio an adapter rejects (unknown MIME type) is not kept.
-- **Owner to decide:** whether to add an Omni `sfx` provider after listening to the test effects.
+- **`omni-sfx` added (2026-12-19, owner's request):** no real call since; LV9 live test is `tests/live/test_omni_sfx_live.py`.
 - **Vertex spike and real credit amount/expiry** (Task 1 leftovers).
 
 ## Owner decisions
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".
 - Standing: commit and push straight to `main`, no PRs.
 - 2026-12-10: Lyria RealTime (`lyria-live`, Task 8) and Flow Music (Task 12) dropped from v1.
-- Paid calls need a go-ahead each session. About $1.50 spent so far (list-price estimate).
+- Paid calls need a go-ahead each session. About $1.50 spent up to 2026-12-14 (list-price estimate).
 
 ## State
 - API key is in `~/.config/audio-build/credentials.toml`; never print it.
