@@ -2,140 +2,54 @@
 
 # audio-build
 
-Multi-provider AI audio toolkit. AI coding agents and humans use the same three surfaces:
+Music, sound effects and speech for your project. AI coding agents and people use the same core
+three ways: the `audio-build` CLI, the `audio-build-mcp` server and the `audio_build` Python
+library.
 
-- **CLI** `audio-build` — one-shot generation and manifest-driven batch builds
-- **MCP server** `audio-build-mcp` — stdio server for Claude Code, Cursor, and other MCP hosts
-- **Python library** `audio_build` — the same core in your own scripts
-
-Project site source: [docs/index.html](docs/index.html).
-
-## Providers (v1)
-
-| ID | Kinds | Auth | Offline |
-|---|---|---|---|
-| `lyria` | song, music, stinger, ambience | `GEMINI_API_KEY` | no |
-| `gemini-tts` | speech | `GEMINI_API_KEY` | no |
-| `procedural` | sfx | none | yes |
-| `omni-sfx` | sfx (realistic foley) | `GEMINI_API_KEY`, `ffmpeg` | no |
-| `fake` | all | none | yes (tests / dry-runs) |
-| `lyria-vertex` | music, ambience | ADC + GCP project | no (unverified live) |
-
-Default routes: `song/music/stinger/ambience → lyria`, `speech → gemini-tts`,
-`sfx → procedural`. `omni-sfx` and `lyria-vertex` are used only when asked for
-([setup checklist](docs/setup-checklist.md)). Override per request with `--provider` or in
-`~/.config/audio-build/config.toml`.
-
-## Install
+## Quick start
 
 ```bash
-# Lyria + Gemini TTS (needs Python 3.11+)
-uv sync --extra lyria
-
-# CLI and MCP server only (no paid providers; works on Python 3.10+)
-uv sync
+git clone https://github.com/bsommers/audio-build-subsys
+cd audio-build-subsys
+uv sync                                               # offline features; no key needed
+uv run audio-build sfx blip --out click.wav           # free
+uv run audio-build plan examples/audio.toml           # free preview of a paid build
 ```
 
-## Key setup
-
-Lyria and Gemini TTS require a Google AI Studio key. Set `GEMINI_API_KEY` in the
-environment **or** add it to `~/.config/audio-build/credentials.toml`:
-
-```toml
-# chmod 600 ~/.config/audio-build/credentials.toml
-GEMINI_API_KEY = "your-key-here"
-```
-
-The file must be mode `0600`; audio-build refuses to read a world-readable credentials
-file. Never put the key in an IDE JSON config. See [docs/quickstart.md](docs/quickstart.md).
-
-## CLI quick-start
+For Google's models, install the extra and set a key (see the
+[quickstart](docs/quickstart.md)):
 
 ```bash
-# Generate
-audio-build song "Calm forest morning ambience, gentle strings" --out forest.wav
-audio-build speech "Hello, world" --out hello.wav
-audio-build sfx blip --out ui_click.wav
-
-# Post-process an existing file
-audio-build process forest.wav --lufs -16 --trim
-
-# Inspect any audio file
-audio-build probe forest.wav
-
-# Batch build from a manifest
-audio-build plan examples/audio.toml    # preview (free)
-audio-build build examples/audio.toml  # generate what is out of date
-
-# Prompt drafting and review (small paid Gemini calls)
-audio-build draft "boss fight music"
-audio-build review forest.wav "calm forest morning ambience"
-
-# Account
-audio-build providers    # which providers are ready
-audio-build usage        # this month's spend vs. allowance
-audio-build doctor       # check the local setup
+uv sync --python 3.13 --extra lyria
+uv run audio-build music "Calm forest morning, gentle strings" --max-cost 0.25 --out forest.wav
 ```
 
-Shortcut subcommands (`song`, `music`, `stinger`, `sfx`, `ambience`, `speech`) accept
-the same flags as `gen --kind <kind>`. Run `audio-build --help` or
-`audio-build <command> --help` for all options.
+## Providers
 
-## MCP setup
+| ID | Kinds | Needs |
+|---|---|---|
+| `lyria` | song, music, stinger, ambience | `GEMINI_API_KEY` |
+| `gemini-tts` | speech | `GEMINI_API_KEY` |
+| `procedural` | retro sfx | nothing |
+| `omni-sfx` | realistic sfx, only when asked | `GEMINI_API_KEY`, `ffmpeg` |
+| `lyria-vertex` | music, ambience, only when asked (unverified live) | Google Cloud project and ADC |
+| `fake` | all, for tests; off by default | nothing |
 
-### Claude Code
+## Money and records
 
-```bash
-claude mcp add audio-build -s user -- \
-  uv run --directory /path/to/audio-build audio-build-mcp
-```
+Builds can be previewed free, requests can be capped with `--max-cost`, and each process has a call
+limit. The monthly allowance only warns. Every file gets a `.audio.json` sidecar, and every paid
+call is recorded in `~/.local/share/audio-build/`; back that folder up.
+[Details](docs/subsystems/records-and-costs.md).
 
-### Other hosts
+Google output carries a SynthID watermark. Check [licensing](docs/licensing.md) before shipping.
 
-See [examples/mcp/](examples/mcp/) for ready-to-paste configs for Cursor and others.
+## Documentation
 
-## MCP tools
-
-| Tool | Description |
+| For | Start here |
 |---|---|
-| `generate_audio` | Generate song, music, stinger, sfx, ambience, or speech |
-| `process_audio` | Normalize, trim, loop, or convert an existing file |
-| `plan_audio_build` | Preview a manifest build (free) |
-| `run_audio_build` | Build a manifest (needs `confirm=true` to spend money) |
-| `draft_music_prompt` | Expand a short idea into a full prompt (small paid call) |
-| `review_audio` | Have Gemini judge a file against its brief (small paid call) |
-| `probe_audio` | Measure a file: duration, rate, peak, clipping, origin |
-| `list_audio_providers` | List providers and their readiness (free; call this first) |
-| `audio_usage` | Recorded spend for a month vs. the allowance |
+| Users | [Quickstart](docs/quickstart.md), [How-to](docs/how-to.md), [Providers](docs/providers.md) |
+| System and operations | [Running](docs/running.md), [Architecture](docs/architecture.md), [MCP server](docs/subsystems/mcp-server.md) |
+| Developers | [Developer guide](docs/developer.md), [Python API](docs/subsystems/python-api.md), [Testing](docs/TESTING.md) |
 
-Call `list_audio_providers` first — it is free and shows which kinds can be generated.
-
-## Provenance and licensing
-
-A permanent record is kept in `~/.local/share/audio-build/`. Back up that folder; nothing
-else does.
-
-| Path | Holds |
-|---|---|
-| `history.jsonl` | Every file written (prompt, model, cost), and every paid call that built nothing, with its request |
-| `usage.jsonl` | Every paid call and how it ended (`ok`, `no_audio`, `error`) |
-| `audio/` | The audio of every paid generation as the provider adapter returned it, before processing |
-
-A call that may have been billed (timeout, server error) has an unknown cost, not zero.
-`audio/` is never pruned and a full song in WAV is tens of megabytes.
-
-Every generated file gets a `.audio.json` sidecar with provider, model, prompt hash,
-cost estimate, watermark flag, and `license_ref`. Google output carries a
-[SynthID](https://deepmind.google/technologies/synthid/) watermark.
-
-See [docs/licensing.md](docs/licensing.md) for per-provider commercial-use terms and
-content-filter rules.
-
-## Docs
-
-- [docs/purpose.md](docs/purpose.md), [docs/architecture.md](docs/architecture.md),
-  [docs/how-to.md](docs/how-to.md), [docs/TESTING.md](docs/TESTING.md)
-- [docs/quickstart.md](docs/quickstart.md) — full setup and first generation
-- [docs/providers.md](docs/providers.md) — provider reference
-- [docs/licensing.md](docs/licensing.md) — commercial use, SynthID, content filters
-- [docs/ultra-plan.md](docs/ultra-plan.md) — Google AI Ultra credits setup
+The [documentation index](docs/README.md) lists everything.

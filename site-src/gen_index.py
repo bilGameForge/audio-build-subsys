@@ -47,15 +47,24 @@ TOOLS = [
     ("audio_usage", "Recorded spend for a month."),
 ]
 DOCS = [
+    ("README.md", "All docs"),
     ("purpose.md", "Purpose"),
-    ("architecture.md", "Architecture"),
-    ("quickstart.md", "Running it"),
+    ("quickstart.md", "Quickstart"),
     ("how-to.md", "How-to"),
-    ("TESTING.md", "Testing"),
     ("providers.md", "Providers"),
+    ("subsystems/manifest-builds.md", "Manifest builds"),
     ("licensing.md", "Licensing"),
+    ("running.md", "Running"),
+    ("architecture.md", "Architecture"),
+    ("subsystems/generation.md", "Generation"),
+    ("subsystems/records-and-costs.md", "Records and costs"),
+    ("subsystems/security.md", "Security"),
+    ("subsystems/mcp-server.md", "MCP server"),
     ("setup-checklist.md", "Setup checklist"),
     ("ultra-plan.md", "Ultra credits"),
+    ("developer.md", "Developer guide"),
+    ("subsystems/python-api.md", "Python API"),
+    ("TESTING.md", "Testing"),
 ]
 SUBSYSTEMS = [
     ("cli", "CLI"),
@@ -92,7 +101,7 @@ def page() -> str:
         for name, label in SUBSYSTEMS
     )
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

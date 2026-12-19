@@ -1,0 +1,16 @@
+flowchart TD
+    CLI["CLI: audio-build"] --> API
+    MCP["MCP server: audio-build-mcp"] --> API
+    PY["Your Python code"] --> API
+    API["api.py"] --> GEN["core/generate.py"]
+    API --> BUILD["core/build.py"]
+    API --> ASSIST["assist: draft, review"]
+    BUILD --> GEN
+    GEN --> ROUTER["router"]
+    ROUTER --> REG["provider registry"]
+    REG --> ONLINE["lyria, gemini-tts, omni-sfx, lyria-vertex"]
+    REG --> OFFLINE["procedural, fake"]
+    GEN --> POST["post-processing"]
+    GEN --> FILES["audio + .audio.json"]
+    GEN --> LEDGER["usage.jsonl, history.jsonl, audio/"]
+    ASSIST --> LEDGER

@@ -61,8 +61,8 @@ Pass the spoken text in `--script` and delivery/style in the prompt:
 audio-build speech "Warm and calm narrator" --script "Welcome to the game" --out welcome.wav
 ```
 
-Multi-speaker synthesis (up to 2 speakers) is supported via
-`Speaker: text` lines in `--script`.
+For two speakers, pass `--provider-opt 'speakers={"A":"Kore","B":"Puck"}'` and start every
+`--script` line with `A:` or `B:` ([example](how-to.md)).
 
 ### Voices
 
@@ -127,7 +127,7 @@ audio-build sfx "a heavy iron door slams" --provider omni-sfx --out door.wav
 **Watermark:** none  
 **License:** N/A (test use only)
 
-Generates a deterministic sine-tone WAV. Used in tests and dry-runs. It is off and
+Generates a deterministic square-wave WAV. Used in tests and dry-runs. It is off and
 not listed by default; to use it, add this to `~/.config/audio-build/config.toml`:
 
 ```toml

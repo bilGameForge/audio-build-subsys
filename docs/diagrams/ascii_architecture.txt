@@ -1,0 +1,15 @@
+   audio-build (CLI)      audio-build-mcp (MCP)      your Python code
+           \                       |                       /
+            +----------------------+----------------------+
+                                   |
+                                api.py
+             +---------------------+---------------------+
+             |                     |                     |
+        core/build.py ------> core/generate.py       assist/ (draft, review)
+        (manifest, lock)           |                     |
+             +---------------------+-------------+       |
+             |                     |             |       |
+        core/router.py        core/post.py   core/budget.py
+             |                     |                     |
+       providers/ (registry)   audio + .audio.json   usage.jsonl, history.jsonl, audio/
+       lyria  gemini-tts  procedural  omni-sfx  lyria-vertex  fake

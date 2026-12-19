@@ -58,3 +58,30 @@ def test_art_matches_generator(monkeypatch) -> None:
     monkeypatch.setattr(sys, "path", [str(ROOT / "site-src"), *sys.path])
     for path, content in runpy.run_path(str(ROOT / "site-src/gen_art.py"))["files"]().items():
         assert (ROOT / path).read_text(encoding="utf-8") == content, path
+
+
+def _pages() -> list[Path]:
+    return [ROOT / "README.md", *sorted(DOCS.rglob("*.md"))]
+
+
+def test_markdown_links_resolve() -> None:
+    for page in _pages():
+        for link in re.findall(r"\]\(([^)\s#]+)", page.read_text(encoding="utf-8")):
+            if not link.startswith(("http://", "https://", "mailto:")):
+                assert (page.parent / link).exists(), f"{page.name}: {link}"
+
+
+def test_every_doc_is_in_the_hub() -> None:
+    hub = set(re.findall(r'data-md="([^"]+)"', HTML))
+    docs = {p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.md")}
+    assert docs - hub == {"CHECKPOINT.md"}
+
+
+def test_embedded_diagrams_match_sources() -> None:
+    blocks = {
+        block
+        for page in _pages()
+        for block in re.findall(r"```mermaid\n(.*?)```", page.read_text(encoding="utf-8"), re.S)
+    }
+    for source in (DOCS / "diagrams").glob("*.mmd"):
+        assert source.read_text(encoding="utf-8") in blocks, source.name

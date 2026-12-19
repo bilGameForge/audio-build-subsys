@@ -108,7 +108,7 @@ music = ["lyria"]             # already the default
 
 # Monthly allowance for usage warnings
 [allowances]
-api_credits_usd = 100.0       # warns at 80 %; builds refuse past 100 %
+api_credits_usd = 100.0       # warns from 80 %; does not block spending
 
 # Per-provider options
 [providers.lyria]

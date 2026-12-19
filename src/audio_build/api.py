@@ -376,7 +376,7 @@ def doctor(session: Session) -> dict[str, Any]:
 
 
 _MANIFEST = """\
-# audio-build manifest. `audio-build build` is not available yet.
+# audio-build manifest. Preview with `audio-build plan`, then `audio-build build`.
 schema = 1
 output_root = "assets/audio"
 max_cost_usd = 5.00

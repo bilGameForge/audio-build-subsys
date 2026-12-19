@@ -1,0 +1,8 @@
+flowchart TD
+    M["audio.toml"] --> P["plan each asset (free)"]
+    P --> Q{"locked hash and files match?"}
+    Q -- yes --> S["skip"]
+    Q -- no --> C{"total within max_cost_usd?"}
+    C -- no --> X["refuse the whole build"]
+    C -- yes --> G["generate, up to --jobs at once"]
+    G --> K["update audio.lock.json per asset"]

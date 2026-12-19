@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant S as Surface
+    participant G as generate
+    participant B as Budget
+    participant P as Provider
+    participant L as Ledger
+    participant D as Disk
+    S->>G: AudioRequest
+    G->>G: route, resolve output paths
+    G->>B: check_and_reserve(estimate)
+    B-->>G: ok, or budget_exceeded
+    G->>P: generate()
+    alt the call fails and may have been billed
+        P-->>G: error
+        G->>L: record with unknown cost
+    else audio returned
+        P-->>G: raw audio
+        G->>L: keep audio, record call
+        G->>G: post-process
+        G->>D: audio and sidecar
+        G->>L: archive to history.jsonl
+    end
+    G-->>S: results or typed error
