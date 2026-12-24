@@ -11,7 +11,7 @@ next: owner sets up Vertex
 
 ## Next
 1. Vertex: the owner creates a project and logs in (`docs/setup-checklist.md`), then run LV5.
-2. "Imperial thought agents": the owner asked for planning; what they are is still unknown.
+2. "Imperial thought agents": set aside by the owner on 2026-12-20. The description is not in any transcript, memory or repo file; ask for it again if they raise it.
 
 ## Open
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
