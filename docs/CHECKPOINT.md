@@ -3,7 +3,7 @@ status: trial project built with real calls, omni-sfx included; Vertex login pen
 next: owner sets up Vertex
 ---
 
-# Checkpoint — audio-build — 2026-12-19
+# Checkpoint — audio-build — 2026-12-24
 
 - **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
 - **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **444 passed, 7 skipped, 8 deselected**.
@@ -40,6 +40,8 @@ next: owner sets up Vertex
   Verified by checksum (13, 22 and 27 files). A project outside this repo is not covered.
 - **Vertex walkthrough given (2026-12-19):** owner has not run it. A third-party listing says `lyria-002` shuts down
   2027-01-28; no Google notice found. Check before spending time on Vertex.
+  Rechecked 2026-12-24: two third-party listings give that date (announced 2026-12-14, replacement Lyria 3);
+  Google's model, deprecation and release-note pages read show no notice.
 
 ## Owner decisions
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".
