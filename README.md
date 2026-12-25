@@ -20,7 +20,7 @@ Music, sound effects and speech for your project. AI coding agents and people us
 three ways: the `audio-build` CLI, the `audio-build-mcp` server and the `audio_build` Python
 library.
 
-Project site: <https://bsommers.github.io/audio-build-subsys/>
+Project site: <https://bilgameforge.github.io/audio-build-subsys/>
 
 ## Quick start
 
