@@ -18,7 +18,7 @@
 
 Use the [handbook bootstrap](https://github.com/bsommers/game-factory-handbook/tree/HEAD/bootstrap) to find related tools.
 From the workspace containing both checkouts, run
-`python3 game-factory-handbook/bootstrap/bootstrap.py status --repo audio-build-subsys`.
+`node game-factory-handbook/scripts/bootstrap.mjs status --repo audio-build-subsys`.
 Run the commands below inside `audio-build-subsys`. Preserve local project instructions.
 
 ### Plan effects and preview a sound
