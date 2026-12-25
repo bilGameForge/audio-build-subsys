@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "bsommers/audio-build-subsys"
+REPO = "bilGameForge/audio-build-subsys"
 VERSION = "0.1.0"
 
 PROVIDERS = [
@@ -108,7 +108,7 @@ def page() -> str:
 <title>audio-build</title>
 <meta property="og:title" content="audio-build">
 <meta property="og:description" content="Multi-provider AI audio toolkit for coding agents and humans">
-<meta property="og:image" content="https://bsommers.github.io/audio-build-subsys/assets/logo.png">
+<meta property="og:image" content="https://bilgameforge.github.io/audio-build-subsys/assets/logo.png">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/css/github-markdown-dark.css">
 <link rel="stylesheet" href="assets/css/hljs.css">
