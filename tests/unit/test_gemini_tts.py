@@ -135,6 +135,9 @@ def test_a_reply_without_audio_gives_no_track(ctx):
     assert run(Network(text_reply("I cannot")), request(), ctx) == []
 
 
-def test_an_unexpected_audio_type_is_an_error(ctx):
-    with pytest.raises(ProviderError):
-        run(Network(audio_reply(mime="audio/mpeg")), request(), ctx)
+def test_an_unexpected_audio_type_is_kept_not_used(ctx):
+    net = Network(audio_reply(b"ID3 not wav", mime="audio/mpeg"), audio_reply())
+    [item] = run(net, request(variations=2), ctx)
+    assert item.data == b"" and item.source == (b"ID3 not wav", "mpeg")
+    assert "audio/mpeg" in item.provider_meta["note"]
+    assert len(net.sent) == 1  # the same answer is not paid for twice

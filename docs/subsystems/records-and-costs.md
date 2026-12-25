@@ -8,9 +8,19 @@
 | `audio.lock.json` | manifest output folder | What each asset was built from |
 | `usage.jsonl` | `~/.local/share/audio-build/` | One line per paid call, failed ones included |
 | `history.jsonl` | same | Every file written, and every paid call that built nothing |
-| `audio/` | same | Paid audio as returned, before processing |
+| `audio/` | same | Everything a paid call returned, before processing |
 
 Back up that folder and keep sidecars with their audio. Nothing prunes `audio/`.
+
+`audio/` holds three kinds of file, each named by its SHA-256:
+
+- the audio as the provider returned it (`original` in the file's `history.jsonl` line, `audio`
+  in the call's `usage.jsonl` line);
+- what that audio was taken from, when it was cut or extracted: the whole clip behind a
+  stinger, the video behind an `omni-sfx` effect (`source` in history, `sources` in usage);
+- a reply that could not be used, such as audio in an unexpected format or a clip that could
+  not be cut. The call is recorded as `no_audio` at its estimated cost, and the error says
+  where the file is.
 
 ## Cost figures
 

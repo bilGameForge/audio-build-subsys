@@ -9,7 +9,7 @@ from audio_build.core.budget import Budget
 from audio_build.core.usage import UsageLedger
 from audio_build.errors import BudgetExceeded
 from audio_build.models import CostEstimate
-from audio_build.providers.base import BudgetProtocol
+from audio_build.providers.base import BudgetProtocol, mime_suffix
 
 
 def cost(usd, credits=None):
@@ -117,3 +117,22 @@ def test_concurrent_appends_stay_one_record_per_line(tmp_path):
         list(pool.map(lambda _: ledger.record("lyria", "m" * 200, cost(0.01)), range(200)))
     summary = ledger.month_summary(allowance_usd=100.0)
     assert summary.calls == 200 and not summary.warnings
+
+
+@pytest.mark.parametrize(
+    ("mime", "suffix"),
+    [
+        ("audio/ogg", ".ogg"),
+        ("audio/x-flac", ".flac"),
+        ("audio/L16;codec=pcm;rate=24000", ".l16"),
+        ("audio/../../../etc/passwd", ".passwd"),
+        ("audio/a.b", ".bin"),
+        ("x" * 40, ".bin"),
+        ("", ".bin"),
+        (None, ".bin"),
+    ],
+)
+def test_an_unexpected_media_type_becomes_a_safe_file_name(tmp_path, mime, suffix):
+    ledger = UsageLedger(tmp_path / "usage.jsonl")
+    path = ledger.keep_audio(b"x", mime_suffix(mime))
+    assert path.suffix == suffix and path.parent == tmp_path / "audio"

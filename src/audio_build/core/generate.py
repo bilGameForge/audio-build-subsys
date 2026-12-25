@@ -88,18 +88,19 @@ def generate(
     raws = _call(provider, asked, ctx, budget, call)
 
     warnings = [chosen.reason]
-    originals: list[str | None] = [None] * len(raws)
+    kept: list[dict[str, str]] = [{} for _ in raws]
     if call is not None:
-        originals = call.returned(raws, warnings)
+        kept = call.returned(raws, warnings)
 
-    pairs = zip(targets, raws, originals, strict=False)
-    usable = [(target, raw, original) for target, raw, original in pairs if raw.data]
+    pairs = zip(targets, raws, kept, strict=False)
+    usable = [(target, raw, saved) for target, raw, saved in pairs if raw.data]
+    unused = _unused(raws, kept)
     if not usable:
-        notes = [str(r.provider_meta["note"]) for r in raws if r.provider_meta.get("note")]
-        message = "; ".join([f"{provider.id} returned no audio", *notes])
+        message = "; ".join([f"{provider.id} returned no audio", *unused])
         raise NoAudioReturned(ctx.secrets.redact(message), provider=provider.id)
     if len(usable) < len(targets):
         warnings.append(f"{provider.id} returned {len(usable)} of {len(targets)} variations")
+        warnings.extend(unused)
     for _, raw, _ in usable:
         if raw.fmt != native:
             raise ProviderError(
@@ -109,13 +110,13 @@ def generate(
             )
     loop, bpm = req.spec.loopable, req.spec.bpm
     finished = [
-        (target, raw, original, finish(raw.data, raw.fmt, req.out, loopable=loop, bpm=bpm))
-        for target, raw, original in usable
+        (target, raw, saved, finish(raw.data, raw.fmt, req.out, loopable=loop, bpm=bpm))
+        for target, raw, saved in usable
     ]
 
     cost = _per_file(estimate, len(finished))
     results = []
-    for target, raw, original, done in finished:
+    for target, raw, saved, done in finished:
         info = done.info
         notes = [*warnings, *(f"filtered: {reason}" for reason in raw.filtered), *done.warnings]
         if note := raw.provider_meta.get("note"):
@@ -147,7 +148,7 @@ def generate(
             warnings=tuple(ctx.secrets.redact(n) for n in notes),
         )
         save(result, done.data, overwrite=req.out.overwrite)
-        results.append(archived(result, ledger, original=original))
+        results.append(archived(result, ledger, **saved))
     return results
 
 
@@ -202,23 +203,29 @@ class _PaidCall:
     image_hashes: list[str]
     ctx: RunContext
 
-    def returned(self, raws: Sequence[RawAudio], warnings: list[str]) -> list[str | None]:
-        """Keep the audio and record the call; the saved copy of each raw, if any."""
-        kept: list[str | None] = []
-        sources: list[str] = []
+    def returned(self, raws: Sequence[RawAudio], warnings: list[str]) -> list[dict[str, str]]:
+        """Keep the audio and record the call.
+
+        For each raw, where its bytes were saved: `original` is the audio as returned and
+        `source` is what that audio was taken from (a video, or the clip a stinger was cut
+        from), which was paid for too.
+        """
+        kept: list[dict[str, str]] = []
         for raw in raws:
-            try:
-                path = str(self.ledger.keep_audio(raw.data, raw.fmt)) if raw.data else None
-            except OSError as exc:
-                path = None
-                warnings.append(f"the original audio was not kept: {exc}")
-            kept.append(path)
-            if raw.source:  # what the audio was taken from was paid for too
+            saved: dict[str, str] = {}
+            if raw.data:
                 try:
-                    sources.append(str(self.ledger.keep_audio(*raw.source)))
+                    saved["original"] = str(self.ledger.keep_audio(raw.data, raw.fmt))
+                except OSError as exc:
+                    warnings.append(f"the original audio was not kept: {exc}")
+            if raw.source:
+                try:
+                    saved["source"] = str(self.ledger.keep_audio(*raw.source))
                 except OSError as exc:
                     warnings.append(f"the source file was not kept: {exc}")
-        details: dict[str, Any] = {"audio": [path for path in kept if path]}
+            kept.append(saved)
+        details: dict[str, Any] = {"audio": [s["original"] for s in kept if "original" in s]}
+        sources = [s["source"] for s in kept if "source" in s]
         if sources:
             details["sources"] = sources
         outcome = "ok" if any(raw.data for raw in raws) else "no_audio"
@@ -297,6 +304,21 @@ def _call(
         attempt += 1
 
 
+def _unused(raws: Sequence[RawAudio], kept: Sequence[Mapping[str, str]]) -> list[str]:
+    """What to say about each reply that had no usable audio, and where it was kept."""
+    lines = []
+    for raw, saved in zip(raws, kept, strict=True):
+        if raw.data:
+            continue
+        parts = [str(raw.provider_meta["note"])] if raw.provider_meta.get("note") else []
+        parts += [f"filtered: {reason}" for reason in raw.filtered]
+        if "source" in saved:
+            parts.append(f"kept as {saved['source']}")
+        if parts:
+            lines.append("; ".join(parts))
+    return lines
+
+
 def _per_file(estimate: CostEstimate, files: int) -> CostEstimate:
     return CostEstimate(
         usd=None if estimate.usd is None else estimate.usd / files,
@@ -314,11 +336,19 @@ def _redacted(provenance: Provenance, secrets: SecretSource) -> Provenance:
 
 
 def archived(
-    result: AudioResult, ledger: UsageLedger, *, original: str | None = None
+    result: AudioResult,
+    ledger: UsageLedger,
+    *,
+    original: str | None = None,
+    source: str | None = None,
 ) -> AudioResult:
-    """Add the file's record to the history. A failure warns; the file is already saved."""
+    """Add the file's record to the history. A failure warns; the file is already saved.
+
+    `original` and `source` are the kept copies of a paid file's audio as returned and of
+    what that audio was taken from.
+    """
     try:
-        extra = {"original": original} if original else {}
+        extra = {key: path for key, path in (("original", original), ("source", source)) if path}
         ledger.archive({**result.to_json(), **extra})
     except OSError as exc:
         return replace(result, warnings=(*result.warnings, f"history was not recorded: {exc}"))
