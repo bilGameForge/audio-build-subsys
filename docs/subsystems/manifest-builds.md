@@ -65,4 +65,4 @@ The hash covers the request, provider, model and reference image contents, not t
 - After Ctrl-C, finished assets stay locked and the rest build next time.
 
 A complete example is in
-[projects/last-light](https://github.com/bsommers/audio-build-subsys/tree/main/projects/last-light).
+[projects/last-light](https://github.com/bilGameForge/audio-build-subsys/tree/main/projects/last-light).

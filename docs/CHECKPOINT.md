@@ -1,24 +1,26 @@
 ---
-status: v1 built and the trial project accepted; record-keeping gaps closed; Vertex parked
+status: v1 built and the trial project accepted; record-keeping gaps closed; lyria-vertex moved to Lyria 3 (unverified live)
 next: nothing queued; the owner picks
 ---
 
 # Checkpoint — audio-build — 2026-12-25
 
-- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
-- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **459 passed, 7 skipped, 8 deselected**.
+- **Repo:** https://github.com/bilGameForge/audio-build-subsys (public), branch `main`.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **469 passed, 7 skipped, 8 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
 1. Nothing is queued. Offered on 2026-12-25 and not yet chosen by the owner: tag v0.1.0 and publish a
    GitHub release (the repo has no tags or releases); run it end to end from game-pipeline's `audio_bank`
    and `tts_speech` stages (not checked from this repo).
-2. Vertex is parked (see Owner decisions). To resume: `docs/setup-checklist.md`, then LV5.
+2. `lyria-vertex` on Lyria 3: to try it, `docs/setup-checklist.md`, then LV5 (about $0.04, needs a go-ahead).
 3. "Imperial thought agents": set aside by the owner on 2026-12-20. The description is not in any transcript, memory or repo file; ask for it again if they raise it.
 
 ## Open
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
-- **LV5 (`lyria-vertex`) skipped, parked 2026-12-25:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
+- **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: that the service accepts the SDK's request,
+  the reply format (MP3 documented, one note says WAV), the filtered-reply shape, the $0.04/$0.08 prices.
+  Instrumental music and ambience only, though Lyria 3 can sing and take images.
 - **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
@@ -54,6 +56,7 @@ next: nothing queued; the owner picks
   Google's model, deprecation and release-note pages read show no notice.
 
 ## Owner decisions
+- 2026-12-25 (later): "move the lyria-vertex provider to Lyria 3". Replaces the parking below.
 - 2026-12-25: Vertex parked ("fix the record-keeping gaps and park Vertex"). Reason given to the owner:
   `lyria-vertex` only offers `lyria-002`, reported to shut down 2027-01-28, and `lyria` already covers music.
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".

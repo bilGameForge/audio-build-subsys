@@ -1,7 +1,10 @@
 """Lyria on Vertex AI: request shape, parsing and auth errors, over the real SDK."""
 
 import base64
+import io
 import json
+import shutil
+import wave
 
 import pytest
 
@@ -10,8 +13,9 @@ httpx2 = pytest.importorskip("httpx2")
 
 from google.oauth2.credentials import Credentials  # noqa: E402
 
+from audio_build.core.generate import generate  # noqa: E402
+from audio_build.core.usage import UsageLedger  # noqa: E402
 from audio_build.errors import (  # noqa: E402
-    ContentFiltered,
     MissingCredential,
     ProviderError,
     Unsupported,
@@ -20,9 +24,30 @@ from audio_build.errors import (  # noqa: E402
 from audio_build.models import AudioRequest, AudioSpec, OutputSpec  # noqa: E402
 from audio_build.providers.base import RunContext  # noqa: E402
 from audio_build.providers.lyria_vertex import LyriaVertexProvider  # noqa: E402
+from audio_build.providers.registry import ProviderRegistry  # noqa: E402
 from audio_build.secrets import SecretSource  # noqa: E402
 
-OK = (200, {"predictions": [{"bytesBase64Encoded": base64.b64encode(b"RIFF").decode()}]})
+
+def wav_bytes():
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(48000)
+        out.writeframes(b"\x00\x10" * 9600)
+    return buffer.getvalue()
+
+
+def reply(data=b"ID3", mime="audio/mpeg"):
+    audio = {"type": "audio", "mime_type": mime, "data": base64.b64encode(data).decode()}
+    return (200, {
+        "id": "", "status": "completed", "object": "interaction", "model": "m",
+        "steps": [{"type": "model_output", "content": [audio]}],
+    })
+
+
+OK = reply()
+EMPTY = (200, {"id": "", "status": "completed", "object": "interaction", "model": "m"})
 
 
 class Network:
@@ -59,27 +84,38 @@ def request(kind="music", model=None, **spec):
     )
 
 
-def test_request_goes_to_the_project_predict_endpoint_with_adc(ctx):
+def test_request_goes_to_the_global_interactions_endpoint_with_adc(ctx):
     net = Network(OK, OK)
     results = net.provider().generate(request(bpm=80, seed=7, variations=2), ctx)
-    url = str(net.requests[0].url)
-    assert url == (
-        "https://us-central1-aiplatform.googleapis.com/v1/projects/proj-1/locations/"
-        "us-central1/publishers/google/models/lyria-002:predict"
+    assert str(net.requests[0].url) == (
+        "https://aiplatform.googleapis.com/v1/projects/proj-1/locations/global/interactions"
     )
     assert net.requests[0].headers["authorization"] == "Bearer tok"
-    assert net.sent[0]["instances"] == [{"prompt": "calm theme\nTempo: 80 BPM.", "seed": 7}]
-    assert net.sent[1]["instances"][0]["seed"] == 8
-    assert [(r.data, r.fmt) for r in results] == [(b"RIFF", "wav")] * 2
+    assert net.sent[0] == {
+        "model": "lyria-3-clip-preview",
+        "input": "calm theme\nTempo: 80 BPM.\nInstrumental only, no vocals.",
+        "store": False,
+    }
+    assert [(r.data, r.fmt) for r in results] == [(b"ID3", "mp3")] * 2
 
 
-def test_config_wins_over_the_environment(ctx):
+def test_the_pro_model_is_asked_for_a_length(ctx):
     net = Network(OK)
-    net.provider({"project": "other", "location": "europe-west4"}).generate(request(), ctx)
-    assert "/projects/other/locations/europe-west4/" in str(net.requests[0].url)
+    asked = request(model="lyria-3-pro-preview", duration_s=90)
+    [item] = net.provider().generate(asked, ctx)
+    assert net.sent[0]["model"] == "lyria-3-pro-preview"
+    assert "About 90 seconds long." in net.sent[0]["input"]
+    assert "hint" in item.provider_meta["note"]
 
 
-@pytest.mark.parametrize("settings", [{"location": "evil.example/x"}, {"project": "a/b"}])
+def test_config_wins_over_the_environment_and_the_location_is_always_global(ctx):
+    net = Network(OK)
+    env = {"GOOGLE_CLOUD_PROJECT": "proj-1", "GOOGLE_CLOUD_LOCATION": "us-central1"}
+    net.provider({"project": "other", "location": "europe-west4"}, env).generate(request(), ctx)
+    assert "/projects/other/locations/global/" in str(net.requests[0].url)
+
+
+@pytest.mark.parametrize("settings", [{"project": "a/b"}, {"project": "p?x=1"}])
 def test_values_that_would_change_the_url_are_refused(ctx, settings):
     net = Network()
     with pytest.raises(ValidationError):
@@ -116,19 +152,12 @@ def test_missing_adc_at_request_time(ctx, monkeypatch):
     assert "application-default login" in exc.value.hint
 
 
-def test_a_filtered_200_is_content_filtered(ctx):
-    net = Network((200, {"predictions": [{"raiFilteredReason": "artist name"}]}))
-    with pytest.raises(ContentFiltered, match="artist name"):
-        net.provider().generate(request(), ctx)
-
-
 def test_an_empty_200_returns_nothing(ctx):
-    assert Network((200, {})).provider().generate(request(), ctx) == []
+    assert Network(EMPTY).provider().generate(request(), ctx) == []
 
 
 def test_an_unexpected_audio_type_is_kept_not_used(ctx):
-    odd = {"bytesBase64Encoded": base64.b64encode(b"OggS").decode(), "mimeType": "audio/ogg"}
-    net = Network((200, {"predictions": [odd]}), OK)
+    net = Network(reply(b"OggS", "audio/ogg"), OK)
     [item] = net.provider().generate(request(variations=2), ctx)
     assert item.data == b"" and item.source == (b"OggS", "ogg")
     assert "audio/ogg" in item.provider_meta["note"]
@@ -169,4 +198,24 @@ def test_bad_requests_are_refused_before_spending(ctx, bad):
 
 def test_estimate_is_per_track():
     estimate = LyriaVertexProvider().estimate(request(variations=3))
-    assert (estimate.usd, estimate.basis) == (pytest.approx(0.18), "per_track")
+    assert (estimate.usd, estimate.basis) == (pytest.approx(0.12), "per_track")
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is needed")
+def test_a_wav_reply_is_still_finished(ctx, tmp_path):
+    """The docs disagree on the format, so a paid WAV reply must not be refused."""
+    net = Network(reply(wav_bytes(), "audio/wav"))
+    asked = AudioRequest(
+        spec=AudioSpec(kind="music", prompt="calm theme"),
+        out=OutputSpec("a", fmt="wav"),
+        provider="lyria-vertex",
+        max_cost_usd=0.10,
+    )
+    registry = ProviderRegistry()
+    provider = net.provider()
+    registry.register("lyria-vertex", lambda: provider, source="test")
+    [result] = generate(
+        asked, root=tmp_path, registry=registry, ctx=ctx,
+        ledger=UsageLedger(tmp_path / "usage.json"),
+    )
+    assert result.fmt == "wav"
