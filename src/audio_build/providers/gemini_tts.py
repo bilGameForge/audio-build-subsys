@@ -8,7 +8,7 @@ from contextlib import AbstractAsyncContextManager
 from dataclasses import replace
 from typing import Any
 
-from audio_build.errors import ContentFiltered, ProviderError, Unsupported, ValidationError
+from audio_build.errors import ContentFiltered, Unsupported, ValidationError
 from audio_build.models import (
     AudioRequest,
     Capabilities,
@@ -17,7 +17,7 @@ from audio_build.models import (
     RawAudio,
 )
 from audio_build.providers._gemini import KEY, make_client, map_error
-from audio_build.providers.base import LiveSession, RunContext
+from audio_build.providers.base import LiveSession, RunContext, mime_suffix, unusable
 
 FLASH = "gemini-3.8-flash-tts"
 LITE = "gemini-3.8-flash-lite-tts"
@@ -119,6 +119,8 @@ class GeminiTtsProvider:
                 break
             if item is not None:
                 results.append(item)
+                if not item.data:  # a reply nobody can use would only be paid for again
+                    break
         if not results:
             if blocked is not None:
                 raise blocked from None
@@ -214,8 +216,9 @@ class GeminiTtsProvider:
         audio = response.output_audio
         if audio is None or not audio.data:
             return None
+        data = base64.b64decode(audio.data)
         if audio.mime_type not in ("audio/wav", "audio/x-wav", "audio/wave"):
-            raise ProviderError(f"gemini-tts returned {audio.mime_type!r}", provider=self.id)
-        return RawAudio(
-            data=base64.b64decode(audio.data), fmt="wav", sample_rate=None, channels=None
-        )
+            # paid for all the same: keep it rather than raise
+            note = f"gemini-tts returned {audio.mime_type!r}, which is not WAV"
+            return unusable(data, mime_suffix(audio.mime_type), note)
+        return RawAudio(data=data, fmt="wav", sample_rate=None, channels=None)

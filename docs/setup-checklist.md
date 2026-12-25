@@ -20,6 +20,10 @@ Vertex needs **no API key** and no service-account key file for local use.
 
 ## Vertex steps
 
+**Parked on 2026-12-25.** `lyria-vertex` only offers `lyria-002`, which two third-party
+listings say shuts down on 2027-01-28 (Google has published no notice), and the `lyria`
+provider already covers music. The steps below still apply if that changes.
+
 1. Create a project at <https://console.cloud.google.com/projectcreate> and link billing at
    <https://console.cloud.google.com/billing>. To have any Cloud credits from your Google
    subscription apply, pick the billing account that holds them.

@@ -85,6 +85,30 @@ class RunContext:
     sleep: Callable[[float], None] = time.sleep
 
 
+def unusable(data: bytes, suffix: str, note: str) -> RawAudio:
+    """Paid bytes with no usable audio. generate() keeps them and records the call.
+
+    An adapter returns this rather than raising, because an error would drop the bytes.
+    """
+    return RawAudio(
+        data=b"",
+        fmt="wav",
+        sample_rate=None,
+        channels=None,
+        source=(data, suffix),
+        provider_meta={"note": note},
+    )
+
+
+def mime_suffix(mime: str | None) -> str:
+    """A file suffix for a media type nobody expected: `audio/x-flac; rate=1` gives `flac`.
+
+    The ledger replaces anything that is not a plain suffix with `bin`.
+    """
+    subtype = (mime or "").partition(";")[0].rpartition("/")[2].strip().lower()
+    return subtype.removeprefix("x-")
+
+
 def error_for_status(
     status: int, detail: str, *, provider: str, secrets: SecretSource
 ) -> AudioBuildError:

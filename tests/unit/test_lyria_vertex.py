@@ -126,6 +126,15 @@ def test_an_empty_200_returns_nothing(ctx):
     assert Network((200, {})).provider().generate(request(), ctx) == []
 
 
+def test_an_unexpected_audio_type_is_kept_not_used(ctx):
+    odd = {"bytesBase64Encoded": base64.b64encode(b"OggS").decode(), "mimeType": "audio/ogg"}
+    net = Network((200, {"predictions": [odd]}), OK)
+    [item] = net.provider().generate(request(variations=2), ctx)
+    assert item.data == b"" and item.source == (b"OggS", "ogg")
+    assert "audio/ogg" in item.provider_meta["note"]
+    assert len(net.sent) == 1  # the same answer is not paid for twice
+
+
 def test_a_dropped_request_is_never_resent(ctx):
     net = Network(httpx2.ReadTimeout("slow"))
     with pytest.raises(ProviderError) as exc:

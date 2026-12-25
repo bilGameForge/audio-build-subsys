@@ -29,7 +29,7 @@ from audio_build.errors import (
     ValidationError,
 )
 from audio_build.models import AudioRequest, AudioSpec, CostEstimate, OutputSpec, RawAudio
-from audio_build.providers.base import RunContext
+from audio_build.providers.base import RunContext, unusable
 from audio_build.providers.fake import FakeProvider
 from audio_build.providers.registry import ProviderRegistry
 from audio_build.secrets import SecretSource
@@ -456,3 +456,50 @@ def test_history_points_at_the_original_of_a_paid_file_only(tmp_path):
     free("b.wav")
     assert "original" not in _lines(free.ledger.history_path)[0]
     assert not (tmp_path / "free" / "audio").exists()
+
+
+def test_what_paid_audio_was_taken_from_is_kept_and_in_the_file_history(tmp_path):
+    class Cut(Paid):
+        def generate(self, req, ctx):
+            (item,) = super().generate(req, ctx)
+            return [replace(item, source=(b"the whole clip", "wav"))]
+
+    run = Run(tmp_path, Cut())
+    run()
+    (usage,) = _lines(run.ledger.path)
+    (entry,) = _lines(run.ledger.history_path)
+    assert usage["sources"] == [entry["source"]] and usage["audio"] == [entry["original"]]
+    assert Path(entry["source"]).read_bytes() == b"the whole clip"
+    assert entry["source"] != entry["original"]
+
+
+def test_a_paid_reply_nobody_can_use_is_kept_and_the_error_says_where(tmp_path):
+    class Odd(Paid):
+        def generate(self, req, ctx):
+            return [unusable(b"OggS", "ogg", "fake returned 'audio/ogg'")]
+
+    run = Run(tmp_path, Odd())
+    with pytest.raises(NoAudioReturned, match="audio/ogg") as exc:
+        run()
+    (usage,) = _lines(run.ledger.path)
+    (kept,) = usage["sources"]
+    assert Path(kept).read_bytes() == b"OggS" and kept.endswith(".ogg")
+    assert f"kept as {kept}" in exc.value.message
+    assert (usage["outcome"], usage["usd"], usage["audio"]) == ("no_audio", 0.08, [])
+    (entry,) = _lines(run.ledger.history_path)
+    assert entry["sources"] == [kept] and entry["request"]["prompt"] == "blip"
+    assert run.files() == []
+
+
+def test_an_unusable_variation_is_reported_with_the_ones_that_worked(tmp_path):
+    class Half(Paid):
+        def generate(self, req, ctx):
+            item, _ = super().generate(req, ctx)
+            return [item, unusable(b"OggS", "ogg", "fake returned 'audio/ogg'")]
+
+    run = Run(tmp_path, Half())
+    (result,) = run(variations=2)
+    (usage,) = _lines(run.ledger.path)
+    (kept,) = usage["sources"]
+    assert any("audio/ogg" in w and f"kept as {kept}" in w for w in result.warnings)
+    assert "source" not in _lines(run.ledger.history_path)[0]  # the good file had none

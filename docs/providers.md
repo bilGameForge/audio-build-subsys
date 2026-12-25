@@ -22,7 +22,8 @@ song/music/ambience.
 
 - Reference images (up to 10 per request, magic-byte MIME check, 7 MiB cap)
 - Lyrics
-- Stinger mode: clip output is trimmed and fade-tailed by post-processing
+- Stinger mode: clip output is trimmed and fade-tailed by post-processing; the whole clip
+  is kept beside the ledger in `audio/`
 - `instrumental` flag
 - `bpm`, `key` hints (passed in the prompt; Lyria does not expose numeric controls)
 

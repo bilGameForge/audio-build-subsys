@@ -24,7 +24,7 @@ from audio_build.errors import (
 )
 from audio_build.models import AudioRequest, Capabilities, CostEstimate, Health, RawAudio
 from audio_build.providers._gemini import KEY, make_client, map_error
-from audio_build.providers.base import LiveSession, RunContext
+from audio_build.providers.base import LiveSession, RunContext, unusable
 
 MODEL = "gemini-omni-1.2-flash"
 PRICE_USD_PER_S = 0.07  # 720p video output; 3 s measured about $0.21 on 2026-12-10
@@ -159,7 +159,7 @@ def _parse(response: Any) -> RawAudio | None:
     if video is None or not (video.data or video.uri):
         return None
     if not video.data:  # keep the address: it is all we got for the money
-        return _silent((video.uri.encode(), "uri"), f"omni-sfx returned a link: {video.uri}")
+        return unusable(video.uri.encode(), "uri", f"omni-sfx returned a link: {video.uri}")
     source = (base64.b64decode(video.data), "mp4")
     try:
         with tempfile.TemporaryDirectory() as tmp:
@@ -168,17 +168,6 @@ def _parse(response: Any) -> RawAudio | None:
             run_ffmpeg(path, wav, ["-c:a", "pcm_s16le"])
             data = wav.read_bytes()
     except (PostProcessError, OSError):
-        return _silent(source, "omni-sfx returned a video with no usable audio track")
+        return unusable(*source, "omni-sfx returned a video with no usable audio track")
     return RawAudio(data=data, fmt="wav", sample_rate=None, channels=None, source=source)
 
-
-def _silent(source: tuple[bytes, str], note: str) -> RawAudio:
-    """No audio, but something paid for: generate() keeps `source` and records the call."""
-    return RawAudio(
-        data=b"",
-        fmt="wav",
-        sample_rate=None,
-        channels=None,
-        source=source,
-        provider_meta={"note": note},
-    )

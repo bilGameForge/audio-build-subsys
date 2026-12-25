@@ -22,7 +22,6 @@ from audio_build.errors import (
     AudioBuildError,
     ContentFiltered,
     MissingCredential,
-    ProviderError,
     Unsupported,
     ValidationError,
 )
@@ -35,7 +34,7 @@ from audio_build.models import (
     RawAudio,
 )
 from audio_build.providers._gemini import map_error
-from audio_build.providers.base import LiveSession, RunContext
+from audio_build.providers.base import LiveSession, RunContext, mime_suffix, unusable
 
 MODEL = "lyria-002"
 PRICE_USD = 0.06  # list price per 30 s clip; not checked against a bill
@@ -146,6 +145,8 @@ class LyriaVertexProvider:
                 break
             if item is not None:
                 results.append(item)
+                if not item.data:  # a reply nobody can use would only be paid for again
+                    break
         if not results:
             if blocked is not None:
                 raise blocked from None
@@ -240,13 +241,15 @@ class LyriaVertexProvider:
                     provider=self.id,
                 )
             return None
+        data = base64.b64decode(encoded)
         mime = first.get("mimeType") or "audio/wav"
-        if mime not in ("audio/wav", "audio/x-wav"):
-            raise ProviderError(f"{self.id} returned {mime!r}", provider=self.id)
+        if mime not in ("audio/wav", "audio/x-wav"):  # paid for all the same: keep it
+            odd = f"{self.id} returned {str(mime)[:100]!r}, which is not WAV"
+            return unusable(data, mime_suffix(str(mime)), odd)
         seed = req.spec.seed
         note = "lyria-002 makes a fixed clip of about 30 s" if req.spec.duration_s else None
         return RawAudio(
-            data=base64.b64decode(encoded),
+            data=data,
             fmt="wav",
             sample_rate=None,
             channels=None,

@@ -11,7 +11,7 @@ from audio_build.core.images import load_image
 from audio_build.core.post import tail
 from audio_build.errors import (
     ContentFiltered,
-    ProviderError,
+    PostProcessError,
     Unsupported,
     ValidationError,
 )
@@ -24,7 +24,7 @@ from audio_build.models import (
     RawAudio,
 )
 from audio_build.providers._gemini import KEY, make_client, map_error
-from audio_build.providers.base import LiveSession, RunContext
+from audio_build.providers.base import LiveSession, RunContext, mime_suffix, unusable
 
 SONG = "lyria-3.5"
 CLIP = "lyria-3-clip-preview"
@@ -119,6 +119,8 @@ class LyriaProvider:
                 break
             if item is not None:
                 results.append(item)
+                if not item.data:  # a reply nobody can use would only be paid for again
+                    break
         if not results:
             if blocked is not None:
                 raise blocked from None
@@ -177,15 +179,21 @@ class LyriaProvider:
         audio = response.output_audio
         if audio is None or not audio.data:
             return None
-        fmt = _FORMATS.get(audio.mime_type or "")
-        if fmt is None:
-            raise ProviderError(f"lyria returned {audio.mime_type!r}", provider=self.id)
         data = base64.b64decode(audio.data)
+        fmt = _FORMATS.get(audio.mime_type or "")
+        if fmt is None:  # paid for all the same: keep it rather than raise
+            odd = f"lyria returned {audio.mime_type!r}, which is not WAV or MP3"
+            return unusable(data, mime_suffix(audio.mime_type), odd)
         spec = req.spec
         note = None
+        clip: tuple[bytes, str] | None = None
         if spec.kind == "stinger":
             seconds = spec.duration_s or _DEFAULT_STINGER_S
-            data = tail(data, fmt, seconds, req.out.fmt)
+            clip = (data, fmt)  # the whole clip was paid for, not only the cut
+            try:
+                data = tail(data, fmt, seconds, req.out.fmt)
+            except PostProcessError as exc:
+                return unusable(*clip, f"the stinger could not be cut from the clip: {exc}")
             fmt = req.out.fmt
             note = f"stinger cut from the last {seconds:g} s of a lyria clip"
         elif spec.duration_s:
@@ -197,6 +205,7 @@ class LyriaProvider:
             channels=None,
             lyrics=_lyrics(response.output_text),
             provider_meta={"note": note} if note else {},
+            source=clip,
         )
 
 

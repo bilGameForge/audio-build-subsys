@@ -182,6 +182,53 @@ def test_stinger_is_the_audible_end_of_a_clip(ctx):
     middle = samples[len(samples) // 2 : len(samples) // 2 + 80]
     assert max(map(abs, middle)) > 15000
     assert "last 3 s" in raw.provider_meta["note"]
+    assert raw.source == (tone(8, silent_tail=2), "wav")  # the whole clip was paid for
+
+
+def as_type(reply, mime):
+    """The recorded reply, but declaring another media type."""
+    for step in reply[1]["steps"]:
+        for part in step["content"]:
+            if part["type"] == "audio":
+                part["mime_type"] = mime
+    return reply
+
+
+def test_a_clip_that_cannot_be_cut_is_kept_not_lost(ctx):
+    net = Network(as_type(recorded("clip_mp3", b"not a wav"), "audio/wav"))
+    [raw] = net.provider().generate(request("stinger"), ctx)
+    assert raw.data == b"" and raw.source == (b"not a wav", "wav")
+    assert "could not be cut" in raw.provider_meta["note"]
+
+
+def test_an_unexpected_audio_type_is_kept_not_used(ctx):
+    odd = as_type(recorded("song_wav", b"OggS"), "audio/ogg; codecs=opus")
+    net = Network(recorded("song_wav", tone(0.2)), odd, recorded("song_wav", tone(0.2)))
+    first, second = net.provider().generate(request(variations=3), ctx)
+    assert first.data and second.data == b"" and second.source == (b"OggS", "ogg")
+    assert "audio/ogg" in second.provider_meta["note"]
+    assert len(net.sent) == 2  # the same answer is not paid for a second time
+
+
+def test_a_stinger_build_records_the_clip_it_was_cut_from(ctx, tmp_path):
+    from audio_build.core.generate import generate
+    from audio_build.core.usage import UsageLedger
+    from audio_build.providers.registry import default_registry
+
+    clip = tone(8, silent_tail=2)
+    net = Network(as_type(recorded("clip_mp3", clip), "audio/wav"))
+    registry = default_registry(entry_points=())
+    registry._instances["lyria"] = net.provider()
+    ledger = UsageLedger(tmp_path / "ledger" / "usage.jsonl")
+    [result] = generate(
+        request("stinger", duration_s=3), registry=registry, ctx=ctx, root=tmp_path, ledger=ledger
+    )
+    assert result.duration_s == pytest.approx(3, abs=0.01)
+    usage = json.loads(ledger.path.read_text())
+    history = json.loads(ledger.history_path.read_text())
+    assert usage["sources"] == [history["source"]] and usage["audio"] == [history["original"]]
+    assert Path(history["source"]).read_bytes() == clip
+    assert len(Path(history["original"]).read_bytes()) < len(clip)  # the cut, as returned
 
 
 @pytest.mark.parametrize(
