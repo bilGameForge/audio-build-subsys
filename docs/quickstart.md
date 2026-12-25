@@ -7,6 +7,11 @@
 - A Google AI Studio key — free tier works; Ultra plan gives $100/month in credits
   (see [docs/ultra-plan.md](ultra-plan.md))
 
+On macOS with Homebrew, run `brew install uv`. Add `brew install ffmpeg` for resampling,
+non-WAV formats or Omni SFX. A local procedural WAV needs neither FFmpeg nor an API key.
+If a GUI editor cannot find FFmpeg, check that its PATH includes the directory printed by
+`dirname "$(command -v ffmpeg)"` in Terminal.
+
 ## 2. Install
 
 ```bash
