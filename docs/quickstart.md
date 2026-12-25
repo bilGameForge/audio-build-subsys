@@ -16,7 +16,7 @@ If a GUI editor cannot find FFmpeg, check that its PATH includes the directory p
 
 ```bash
 # Clone and install with Lyria + Gemini TTS extras
-git clone https://github.com/bsommers/audio-build-subsys
+git clone https://github.com/bilGameForge/audio-build-subsys
 cd audio-build-subsys
 uv sync --python 3.13 --extra lyria
 ```

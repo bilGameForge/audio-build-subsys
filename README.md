@@ -2,7 +2,9 @@
 
 # audio-build
 
-> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/audio-build-subsys.md)) for how this repo fits with the others.
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook) ([this repo's page](https://github.com/bilGameForge/game-factory-handbook/blob/HEAD/handbook/02-repos/audio-build-subsys.md)) for how this repo fits with the others.
 
 Music, sound effects and speech for your project. AI coding agents and people use the same core
 three ways: the `audio-build` CLI, the `audio-build-mcp` server and the `audio_build` Python
@@ -13,7 +15,7 @@ Project site: <https://bsommers.github.io/audio-build-subsys/>
 ## Quick start
 
 ```bash
-git clone https://github.com/bsommers/audio-build-subsys
+git clone https://github.com/bilGameForge/audio-build-subsys
 cd audio-build-subsys
 uv sync                                               # offline features; no key needed
 uv run audio-build sfx blip --out click.wav           # free

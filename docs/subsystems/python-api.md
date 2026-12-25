@@ -19,4 +19,4 @@ print(result.path, result.duration_s, result.provenance.provider)
 
 Failures raise subclasses of `audio_build.errors.AudioBuildError`, each with `code`, `hint` and
 `exit_code`. JSON shapes are in
-[schemas/](https://github.com/bsommers/audio-build-subsys/tree/main/schemas).
+[schemas/](https://github.com/bilGameForge/audio-build-subsys/tree/main/schemas).
