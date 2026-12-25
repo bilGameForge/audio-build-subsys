@@ -37,6 +37,11 @@ audio-build build audio.toml --force          # rebuild selected assets, paying 
 
 An unknown key is an error, so typos do not pass silently.
 
+Give each asset a distinct output path after format and variation suffixes are applied.
+For portability to macOS, all platforms reject names that differ only in case or Unicode
+normalization. For example, two variations of `cue.wav` reserve `cue_1.wav` and `cue_2.wav`,
+so another asset cannot use `Cue_2.wav`.
+
 ## What gets built
 
 ```mermaid

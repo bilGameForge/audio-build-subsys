@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import threading
+import unicodedata
 from collections.abc import Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
@@ -58,6 +59,11 @@ _MAX_JOBS = 8
 class Asset:
     id: str
     request: AudioRequest
+
+    @property
+    def files(self) -> tuple[str, ...]:
+        out = self.request.out
+        return tuple(target_names(_with_suffix(out.path, out.fmt), self.request.spec.variations))
 
 
 @dataclass(frozen=True)
@@ -206,11 +212,20 @@ def load_manifest(path: Path | str, *, confine_to: Path | None = None) -> Manife
         raise ManifestError(f"A manifest may hold at most {_MAX_ASSETS} assets")
     assets: list[Asset] = []
     seen: set[str] = set()
+    owners: dict[str, str] = {}
     for index, entry in enumerate(entries, 1):
         asset = _asset(entry, index, defaults, base, root)
         if asset.id in seen:
             raise ManifestError(f"Asset id {asset.id!r} is used twice")
         seen.add(asset.id)
+        # Keep manifests portable to case- and normalization-insensitive Mac volumes.
+        for filename in asset.files:
+            key = unicodedata.normalize("NFC", str(Path(filename)).casefold())
+            if key in owners:
+                raise ManifestError(
+                    f"Asset {asset.id!r}: output {filename!r} conflicts with asset {owners[key]!r}"
+                )
+            owners[key] = asset.id
         assets.append(asset)
     return Manifest(source, root, None if cap is None else float(cap), tuple(assets))
 
@@ -383,7 +398,6 @@ def _asset(
             max_cost_usd=merged.get("max_cost_usd"),
         )
         check_relative(out)
-        target_names(out, request.spec.variations)
     except ManifestError:
         raise
     except AudioBuildError as exc:
@@ -448,7 +462,7 @@ def _plan_asset(
     wanted: bool,
 ) -> PlanItem:
     req = asset.request
-    names = tuple(target_names(_with_suffix(req.out.path, req.out.fmt), req.spec.variations))
+    names = asset.files
     if not wanted:
         return PlanItem(asset.id, "skip", "not selected", None, None, names, None)
     try:
