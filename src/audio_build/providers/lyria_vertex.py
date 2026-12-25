@@ -1,14 +1,12 @@
-"""Google Lyria 2 through Vertex AI, authenticated with ADC. Not yet verified live.
+"""Google Lyria 3 through Vertex AI, authenticated with ADC. Not yet verified live.
 
-The request and response shapes follow the published `lyria-002:predict` REST API; see
-research.md section 7. google-genai has no public method for that endpoint, so this calls its
-request layer, which supplies ADC auth, the project URL and typed HTTP errors.
+The request and response shapes follow Google's Lyria 3 REST guide; see research.md section 7.
+The models are in preview, run only in the `global` location, and take no seed.
 """
 
 from __future__ import annotations
 
 import base64
-import json
 import os
 import re
 from collections.abc import Mapping
@@ -26,6 +24,7 @@ from audio_build.errors import (
     ValidationError,
 )
 from audio_build.models import (
+    AudioFormat,
     AudioRequest,
     Capabilities,
     CostEstimate,
@@ -36,16 +35,17 @@ from audio_build.models import (
 from audio_build.providers._gemini import map_error
 from audio_build.providers.base import LiveSession, RunContext, mime_suffix, unusable
 
-MODEL = "lyria-002"
-PRICE_USD = 0.06  # list price per 30 s clip; not checked against a bill
-DEFAULT_LOCATION = "us-central1"
+CLIP = "lyria-3-clip-preview"  # 30 s
+SONG = "lyria-3-pro-preview"  # up to 184 s
+PRICE_USD = {CLIP: 0.04, SONG: 0.08}  # list price per request; not checked against a bill
+LOCATION = "global"  # the only one Lyria 3 is served from
+_FORMATS: dict[str, AudioFormat] = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav"}
 _LOGIN_HINT = (
     "Run `gcloud auth application-default login` and check that the project has the "
     "Vertex AI API enabled"
 )
-# Both go into the request URL (the location into the host name), so keep them plain.
+# It goes into the request URL, so keep it plain.
 _PROJECT = re.compile(r"[a-z0-9][a-z0-9.:-]*")
-_LOCATION = re.compile(r"[a-z0-9-]+")
 _FILTER_WORDS = re.compile(r"blocked|safety|recitation|prohibited|responsible ai|sensitive", re.I)
 
 
@@ -67,12 +67,12 @@ class LyriaVertexProvider:
         kinds: tuple[Kind, ...] = ("music", "ambience")  # instrumental only, so no song
         self._caps = Capabilities(
             kinds=frozenset(kinds),
-            formats=frozenset({"wav"}),
-            models={kind: (MODEL,) for kind in kinds},
+            formats=frozenset({"mp3"}),
+            models={kind: (CLIP, SONG) for kind in kinds},
             duration_s={kind: (1.0, 600.0) for kind in kinds},
             image_input=False,
             lyrics=False,
-            seed=True,
+            seed=False,
             stems=False,
             realtime=False,
             offline=False,
@@ -94,10 +94,10 @@ class LyriaVertexProvider:
                 hint="Use the lyria provider",
                 provider=self.id,
             )
-        if req.model is not None and req.model != MODEL:
+        if req.model is not None and req.model not in (CLIP, SONG):
             raise ValidationError(
                 f"lyria-vertex cannot use model {req.model!r}",
-                hint=f"Models: {MODEL}",
+                hint=f"Models: {CLIP}, {SONG}",
                 provider=self.id,
             )
         if spec.provider_opts:
@@ -108,31 +108,29 @@ class LyriaVertexProvider:
             )
 
     def estimate(self, req: AudioRequest) -> CostEstimate:
-        return CostEstimate(usd=PRICE_USD * req.spec.variations, credits=None, basis="per_track")
+        usd = PRICE_USD[req.model or CLIP] * req.spec.variations
+        return CostEstimate(usd=usd, credits=None, basis="per_track")
 
     def generate(self, req: AudioRequest, ctx: RunContext) -> list[RawAudio]:
         self.validate(req)
-        project, location = self._target()
+        project = self._target()
         if not project:
             raise MissingCredential(
                 "No Google Cloud project for lyria-vertex",
                 hint="Set GOOGLE_CLOUD_PROJECT, or `project` under [providers.lyria-vertex]",
                 provider=self.id,
             )
-        client = self._client(project, location, ctx)
+        client = self._client(project, ctx)
+        body = self._body(req)
         results: list[RawAudio] = []
         filtered: list[str] = []
         stopped: str | None = None
         blocked: ContentFiltered | None = None
         # One track per request. Once one is paid for, return it rather than lose it.
-        for index in range(req.spec.variations):
+        for _ in range(req.spec.variations):
             try:
-                response = client._api_client.request(
-                    "post",
-                    f"publishers/google/models/{MODEL}:predict",
-                    self._body(req, index),
-                )
-                item = self._parse(req, json.loads(response.body or "{}"))
+                response = client.interactions.create(timeout=ctx.http_timeout_s, **body)
+                item = self._parse(req, response)
             except Exception as exc:  # the SDK boundary
                 error = self._map_error(exc, ctx, client)
                 if isinstance(error, ContentFiltered):
@@ -162,7 +160,7 @@ class LyriaVertexProvider:
     def health(self, ctx: RunContext) -> Health:
         """Local checks only: no token is fetched and no credential file is opened."""
         try:
-            project, _ = self._target()
+            project = self._target()
         except AudioBuildError as exc:
             return Health(ok=False, configured=False, reason=exc.message)
         if not project:
@@ -181,79 +179,70 @@ class LyriaVertexProvider:
     def _environ(self) -> Mapping[str, str]:
         return self._env if self._env is not None else os.environ
 
-    def _target(self) -> tuple[str | None, str]:
-        """Project and location: config first, then the environment."""
+    def _target(self) -> str | None:
+        """The project: config first, then the environment."""
         settings = self._settings
         if settings is None:
             configured = load_config().providers.get(self.id)
             settings = configured.options if configured else {}
-        env = self._environ()
-        project = str(settings.get("project") or env.get("GOOGLE_CLOUD_PROJECT") or "")
-        location = str(
-            settings.get("location") or env.get("GOOGLE_CLOUD_LOCATION") or DEFAULT_LOCATION
+        project = str(
+            settings.get("project") or self._environ().get("GOOGLE_CLOUD_PROJECT") or ""
         )
         if project and not _PROJECT.fullmatch(project):
             raise ValidationError(f"Invalid Google Cloud project {project!r}", provider=self.id)
-        if not _LOCATION.fullmatch(location):
-            raise ValidationError(f"Invalid Google Cloud location {location!r}", provider=self.id)
-        return project or None, location
+        return project or None
 
-    def _client(self, project: str, location: str, ctx: RunContext) -> Any:
+    def _client(self, project: str, ctx: RunContext) -> Any:
         from google import genai  # imported here so the package loads without the extra
 
         options: dict[str, Any] = {
             "api_version": "v1",
             "retry_options": {"attempts": 1},  # an SDK retry could bill twice
-            "timeout": int(ctx.http_timeout_s * 1000),
         }
         if self._transport is not None:
             options["client_args"] = {"transport": self._transport}
         return genai.Client(
             vertexai=True,
             project=project,
-            location=location,
+            location=LOCATION,
             credentials=self._credentials,
             http_options=cast(Any, options),
         )
 
-    def _body(self, req: AudioRequest, index: int) -> dict[str, object]:
+    def _body(self, req: AudioRequest) -> dict[str, Any]:
         spec = req.spec
+        model = req.model or CLIP
         parts = [spec.prompt]
         if spec.bpm:
             parts.append(f"Tempo: {spec.bpm} BPM.")
         if spec.key:
             parts.append(f"Key: {spec.key}.")
-        instance: dict[str, object] = {"prompt": "\n".join(parts)}
-        if spec.seed is not None:
-            instance["seed"] = spec.seed + index  # one seed would repeat the same track
-        return {"instances": [instance], "parameters": {}}
+        parts.append("Instrumental only, no vocals.")
+        if spec.duration_s and model == SONG:
+            parts.append(f"About {spec.duration_s:g} seconds long.")
+        return {"model": model, "input": "\n".join(parts), "store": False}
 
-    def _parse(self, req: AudioRequest, body: Mapping[str, Any]) -> RawAudio | None:
-        predictions = body.get("predictions") or []
-        first: Mapping[str, Any] = predictions[0] if predictions else {}
-        encoded = first.get("bytesBase64Encoded") or first.get("audioContent")
-        if not encoded:
-            reason = first.get("raiFilteredReason") or body.get("raiFilteredReason")
-            if reason:
-                raise ContentFiltered(
-                    f"{self.id} blocked the request: {str(reason)[:500]}",
-                    hint="Reword the prompt",
-                    provider=self.id,
-                )
+    def _parse(self, req: AudioRequest, response: Any) -> RawAudio | None:
+        audio = response.output_audio
+        if audio is None or not audio.data:
             return None
-        data = base64.b64decode(encoded)
-        mime = first.get("mimeType") or "audio/wav"
-        if mime not in ("audio/wav", "audio/x-wav"):  # paid for all the same: keep it
-            odd = f"{self.id} returned {str(mime)[:100]!r}, which is not WAV"
-            return unusable(data, mime_suffix(str(mime)), odd)
-        seed = req.spec.seed
-        note = "lyria-002 makes a fixed clip of about 30 s" if req.spec.duration_s else None
+        data = base64.b64decode(audio.data)
+        fmt = _FORMATS.get(audio.mime_type or "")
+        if fmt is None:  # paid for all the same: keep it
+            odd = f"{self.id} returned {str(audio.mime_type)[:100]!r}, which is not MP3 or WAV"
+            return unusable(data, mime_suffix(audio.mime_type), odd)
+        note = None
+        if req.spec.duration_s:
+            note = (
+                "lyria treats the duration as a hint; the model chose the length"
+                if req.model == SONG
+                else f"{CLIP} makes a fixed clip of about 30 s"
+            )
         return RawAudio(
             data=data,
-            fmt="wav",
+            fmt=fmt,
             sample_rate=None,
             channels=None,
-            seed=seed,
             provider_meta={"note": note} if note else {},
         )
 
@@ -269,7 +258,7 @@ class LyriaVertexProvider:
                 error.args = (error.message,)
         if isinstance(exc, (auth_errors.DefaultCredentialsError, auth_errors.RefreshError)):
             return MissingCredential(error.message, hint=_LOGIN_HINT, provider=self.id)
-        if getattr(exc, "code", None) == 400 and _FILTER_WORDS.search(error.message):
+        if getattr(exc, "status_code", None) == 400 and _FILTER_WORDS.search(error.message):
             blocked = ContentFiltered(error.message, hint="Reword the prompt", provider=self.id)
             blocked.may_bill = False
             return blocked
