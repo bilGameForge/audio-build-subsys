@@ -59,7 +59,9 @@ flowchart TD
 reason for a build is `new`, `changed`, `output names changed`, `output missing` or `forced`.
 The hash covers the request, provider, model and reference image contents, not the output path.
 
-- A build never overwrites a file that `audio.lock.json` does not list.
+- Even with `--force`, a build can replace only outputs listed for that asset in
+  `audio.lock.json` and their matching sidecars. If a new output or its sidecar already
+  exists, choose a different path. Keep damaged locks and restore from a backup.
 - One failed asset does not stop the others; the exit code is 5 if any failed.
 - `--jobs` is 1 to 8 (default 2).
 - After Ctrl-C, finished assets stay locked and the rest build next time.

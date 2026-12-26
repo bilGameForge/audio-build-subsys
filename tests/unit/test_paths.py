@@ -31,7 +31,9 @@ def test_p5_existing_file_needs_overwrite(tmp_path):
     assert root.resolve("a.wav", "wav", overwrite=True) == tmp_path.resolve() / "a.wav"
 
 
-@pytest.mark.parametrize("bad", ["", "   ", ".", "a\x00b", "x" * 300, "music/", "é" * 150])
+@pytest.mark.parametrize(
+    "bad", ["", "   ", ".", "a\x00b", "x" * 300, "music/", "music/foo/.", "é" * 150]
+)
 def test_p6_invalid_paths(tmp_path, bad):
     with pytest.raises(ValidationError):
         OutputRoot(tmp_path).resolve(bad, "wav")

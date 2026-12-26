@@ -59,7 +59,7 @@ def check_relative(rel: str) -> None:
     pure = PurePath(rel)
     if pure.is_absolute() or pure.drive or rel.startswith("~") or ".." in pure.parts:
         raise PathEscape(f"Output path must be relative, without '..' or '~': {rel!r}")
-    if not pure.parts or rel.endswith(("/", os.sep)):
+    if not pure.parts or os.path.basename(rel) in ("", "."):
         raise ValidationError(f"Output path must name a file: {rel!r}")
     try:
         too_long = any(len(part.encode()) > MAX_COMPONENT_BYTES for part in pure.parts)
