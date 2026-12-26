@@ -1,17 +1,21 @@
 ---
-status: v0.1.0 released 2026-12-25; lyria-vertex on Lyria 3 is unverified live
+status: v0.1.0 released 2026-12-25; vocals and images for lyria-vertex merged since, unreleased and unverified live
 next: nothing queued; the owner picks
 ---
 
-# Checkpoint — audio-build — 2026-12-25
+# Checkpoint — audio-build — 2026-12-26
 
 - **Repo:** https://github.com/bilGameForge/audio-build-subsys (public), branch `main`.
 - **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **475 passed, 7 skipped, 8 deselected**.
+  Re-run on 2026-12-26 from a clean export of `main` at `e18f733`: the same result.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-1. Nothing is queued. Offered on 2026-12-25 and not yet chosen by the owner: run it end to end from
-   game-pipeline's `audio_bank` and `tts_speech` stages (not checked from this repo).
+0. If `git status` shows this file on a local branch that `origin` does not have, this checkpoint has not
+   been pushed: push the branch, open a pull request and merge it. That needs the login that can write
+   (see Gotchas); as of 2026-12-26 the owner had approved that login for one read-only check, not a push.
+1. Nothing is queued. The run from game-pipeline's `audio_bank` and `tts_speech` stages was done offline
+   on 2026-12-26 (see Open). A paid run from there has not been approved.
 2. `lyria-vertex` on Lyria 3: to try it, `docs/setup-checklist.md`, then LV5 (about $0.04, needs a go-ahead).
 3. "Imperial thought agents": set aside by the owner on 2026-12-20. The description is not in any transcript, memory or repo file; ask for it again if they raise it.
 
@@ -23,6 +27,9 @@ next: nothing queued; the owner picks
   the handbook's `main`. Nothing else is owed for the release.
 - game-skills: nothing to update. The two audio skills are still planned, and the release changed no
   command, flag, format or paid behaviour.
+- Pull request #7 (vocals, lyrics and images for `lyria-vertex`), checked 2026-12-26: it changed no purpose,
+  entry point, status or integration, and the handbook page names the providers without describing them,
+  so nothing is owed for it. game-skills still lists the two audio skills as proposals only.
 
 ## Open
 - **v0.1.0 released (2026-12-25, owner's request):** annotated tag `v0.1.0` at `3ad1688`, published at
@@ -33,9 +40,27 @@ next: nothing queued; the owner picks
 - **`main` is protected (found 2026-12-25):** a direct push is refused, admins included. Changes go through
   a pull request; no approval is required, so the author can merge once conversations are resolved. This
   overrides the older standing decision below. Tags are not protected.
-- **Leftover remote branches (2026-12-25):** `docs/game-bootstrap` has 3 commits that are not in `main`
-  (older handbook-bootstrap wording with the old repository links; `main` has a newer block). Not merged
-  and not deleted here. The other four remote branches hold nothing `main` lacks.
+- **Leftover remote branches (checked 2026-12-26):** the six branches whose pull requests are merged
+  (#1, #2, #3, #4, #7, #8) hold nothing `main` lacks, and GitHub keeps each under its pull request.
+  Deleting them was tried on 2026-12-26 and refused (see Gotchas); they are still there.
+  `docs/game-bootstrap` has 3 commits that are not in `main` and no pull request: a "Game toolchain" block
+  for `README.md` and `AGENTS.md` that uses the old repository links and points at a handbook
+  `scripts/bootstrap.mjs`, which is not on the handbook's `main`. `main` has the newer "Bootstrap first"
+  block instead. Not merged and not deleted: dropping it is the owner's call.
+- **Run from game-pipeline, offline (2026-12-26):** game-pipeline's `main` (`718f206`) drove this repo's
+  `main` (`e18f733`) with free providers only. Its own system test for the offline sound bank passed. An
+  offline run made `procedural` effects for real and put silent placeholders where a paid provider was
+  named. A run in its `real` mode with this tool's `fake` provider made ambience, music, a stinger, a song,
+  a looped effect and two speech lines with `--voice`: every flag it passes was accepted, and it read
+  `provenance` and `duration_s` from the result. Cost $0. No paid provider was called, so Lyria and Gemini
+  speech were not exercised from there.
+  **Gap, for game-pipeline's session:** it deletes its work folder after each stage, so the `.audio.json`
+  sidecar is lost and only the audio goes into its store. Its stage record keeps the prompts (in `params`),
+  cost, provider, model, seed, duration, licence and watermark, and this tool's `history.jsonl` keeps a
+  line per file, whose paths point into the deleted folder. That conflicts with the 2026-12-14 decision
+  below. Not fixed from here: the handbook has each session edit only its own repo. Also seen: its default
+  provider for an `sfx` asset is `procedural`, which makes only the eight preset effects and exits 2 on
+  any other prompt.
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
 - **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: that the service accepts the SDK's request,
   the reply format (MP3 documented, one note says WAV), the filtered-reply shape, the $0.04/$0.08 prices.
@@ -76,7 +101,10 @@ next: nothing queued; the owner picks
   Google's model, deprecation and release-note pages read show no notice.
 
 ## Owner decisions
-- 2026-12-25: "add vocals and image input to lyria-vertex". Done on branch `feat/lyria-vertex-vocals-images`.
+- 2026-12-26: asked to carry on with the merges and to coordinate across branches and remotes. Nothing was
+  left to merge: #7 and #8 were already in `main`, and the handbook's #10 was merged.
+- 2026-12-25: "add vocals and image input to lyria-vertex". Merged on 2026-12-26 as pull request #7
+  (`22527ab`), after the `v0.1.0` tag, so it is unreleased.
 - 2026-12-25 (later): "move the lyria-vertex provider to Lyria 3". Replaces the parking below.
 - 2026-12-25: Vertex parked ("fix the record-keeping gaps and park Vertex"). Reason given to the owner:
   `lyria-vertex` only offers `lyria-002`, reported to shut down 2027-01-28, and `lyria` already covers music.
@@ -95,6 +123,9 @@ next: nothing queued; the owner picks
 - SDK default retries can double-bill: providers set `attempts: 1`.
 - The `recitation` filter blocks some ordinary prompts; both filter codes map to `ContentFiltered`.
 - `google-genai` 3.9 needs Python 3.11+ (marker on the extra); the package stays 3.10+.
+- Pushing needs the GitHub login that can write here. On 2026-12-26 the `gh` CLI on the owner's machine had
+  another login active that can only read this repository, and `git push` was refused with 403.
+  `gh auth status` shows which login is active.
 - `cvm` (Docker backend) exited 0 with no output or changes on 2026-12-13, even for a trivial task; it had worked for Task 15. Suspected expired agent login, unconfirmed.
 
 ## History
