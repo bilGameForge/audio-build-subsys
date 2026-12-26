@@ -52,6 +52,7 @@ def generate(
     ctx: RunContext | None = None,
     config: AppConfig | None = None,
     ledger: UsageLedger | None = None,
+    owned_paths: frozenset[Path] | None = None,
 ) -> list[AudioResult]:
     """Generate the request's audio under `root` (default: the working directory)."""
     config = config or load_config()
@@ -78,7 +79,8 @@ def generate(
     model = req.model or caps.models.get(req.spec.kind, ("unspecified",))[0]
     images = [hashlib.sha256(load_image(i)[1]).hexdigest() for i in req.spec.images]
     digest = request_sha256(req, provider=provider.id, model=model, image_hashes=images)
-    targets = _targets(req, OutputRoot(root if root is not None else Path.cwd()))
+    output_root = OutputRoot(root if root is not None else Path.cwd())
+    targets, replaceable = _targets(req, output_root, owned_paths)
 
     estimate = provider.estimate(req)
     budget.check_and_reserve(estimate, max_cost_usd=req.max_cost_usd, calls=req.spec.variations)
@@ -147,7 +149,7 @@ def generate(
             sidecar=sidecar_path(target),
             warnings=tuple(ctx.secrets.redact(n) for n in notes),
         )
-        save(result, done.data, overwrite=req.out.overwrite)
+        save(result, done.data, overwrite=target in replaceable)
         results.append(archived(result, ledger, **saved))
     return results
 
@@ -180,15 +182,32 @@ def target_names(out_path: str, variations: int) -> list[str]:
     return [f"{base}_{index}{ext}" for index in range(1, variations + 1)]
 
 
-def _targets(req: AudioRequest, root: OutputRoot) -> list[Path]:
+def _targets(
+    req: AudioRequest, root: OutputRoot, owned_paths: frozenset[Path] | None
+) -> tuple[list[Path], frozenset[Path]]:
     """Resolve every output and its sidecar before spending, so a clash costs nothing."""
     out = req.out
     names = target_names(out.path, req.spec.variations)
-    targets = [root.resolve(name, out.fmt, overwrite=out.overwrite) for name in names]
+    # Resolve first so the lock check and publication use the same absolute paths.
+    targets = [root.resolve(name, out.fmt, overwrite=True) for name in names]
+    replaceable = owned_paths
+    if replaceable is None:
+        replaceable = frozenset(targets) if out.overwrite else frozenset()
     for target in targets:
-        if not out.overwrite and os.path.lexists(sidecar_path(target)):
-            raise FileExists(f"Output already exists: {sidecar_path(target)}")
-    return targets
+        sidecar = sidecar_path(target)
+        if sidecar.is_dir():
+            raise ValidationError(f"Sidecar path is a directory: {sidecar}")
+        if target in replaceable:
+            continue
+        for path in (target, sidecar):
+            if os.path.lexists(path):
+                if owned_paths is not None:
+                    raise FileExists(
+                        f"{path} already exists and was not made by this build",
+                        hint="Choose another output path",
+                    )
+                raise FileExists(f"Output already exists: {path}", hint="Set overwrite / --force")
+    return targets, replaceable
 
 
 @dataclass(frozen=True)

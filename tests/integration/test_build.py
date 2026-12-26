@@ -345,6 +345,77 @@ def test_a_file_the_build_did_not_make_is_never_overwritten(world):
     assert world.provider.calls == 0
 
 
+@pytest.mark.parametrize(
+    ("initial", "updated", "unowned"),
+    [
+        ('out = "old.wav"', 'out = "new.wav"', "new.wav"),
+        ("variations = 2", "variations = 3", "music/a_3.wav"),
+    ],
+)
+def test_force_preserves_unowned_sidecars(world, initial, updated, unowned):
+    world.write(manifest(asset("a", extra=initial)))
+    assert world.build().failed == 0
+    lock = world.lock
+    sidecar = world.out(unowned + ".audio.json")
+    sidecar.write_text("unrelated metadata")
+
+    world.write(manifest(asset("a", extra=updated)))
+    assert world.build(force=True).failed == 1
+    assert world.provider.calls == 1
+    assert sidecar.read_text() == "unrelated metadata"
+    assert not world.out(unowned).exists()
+    assert world.lock == lock
+
+
+@pytest.mark.parametrize("name", ["new.wav", "new.wav.audio.json"])
+def test_renaming_an_asset_preserves_unowned_dangling_links(world, name):
+    world.write(manifest(asset("a")))
+    assert world.build().failed == 0
+    link = world.out(name)
+    link.symlink_to("missing")
+    world.write(manifest(asset("a", extra='out = "new.wav"')))
+    assert world.build(force=True).failed == 1
+    assert world.provider.calls == 1
+    assert link.readlink() == Path("missing")
+
+
+def test_expanding_variations_can_rebuild_owned_files_and_add_new_ones(world):
+    world.write(manifest(asset("a", extra="variations = 2")))
+    assert world.build().failed == 0
+    world.write(manifest(asset("a", extra="variations = 3")))
+    assert world.build().failed == 0
+    assert world.lock["assets"]["a"]["files"] == [f"music/a_{i}.wav" for i in range(1, 4)]
+    assert world.plan().items[0].action == "skip"
+
+
+def test_variation_created_during_generation_is_not_overwritten(world, monkeypatch):
+    world.write(manifest(asset("a", extra="variations = 2")))
+    assert world.build().failed == 0
+    lock = world.lock
+    sidecar = world.out("music/a_3.wav.audio.json")
+    generate = world.provider.generate
+
+    def create_sidecar(req, ctx):
+        sidecar.write_text("written by another process")
+        return generate(req, ctx)
+
+    monkeypatch.setattr(world.provider, "generate", create_sidecar)
+    world.write(manifest(asset("a", extra="variations = 3")))
+    assert world.build().failed == 1
+    assert sidecar.read_text() == "written by another process"
+    assert not world.out("music/a_3.wav").exists()
+    assert world.lock == lock
+
+
+def test_redundant_path_components_match_the_lock(world):
+    world.write(manifest(asset("a", extra='out = "./ui//cue.wav"')))
+    assert world.build().failed == 0
+    assert world.plan().items[0].files == ("ui/cue.wav",)
+    assert world.build().outcomes[0].status == "skipped"
+    assert world.provider.calls == 1
+    assert world.build(force=True).failed == 0
+
+
 def test_defaults_merge_in_order_and_out_follows_the_format(world):
     world.write(
         manifest(
@@ -370,13 +441,38 @@ def test_the_lock_is_stable_and_free_of_secrets(world):
     assert text == json.dumps(json.loads(text), sort_keys=True, indent=2) + "\n"
 
 
+@pytest.mark.parametrize("files", ["prefix/music/a.wav", [None], None])
+def test_malformed_lock_cannot_authorize_overwrites(world, files):
+    world.write(manifest(asset("a")))
+    world.out("").mkdir()
+    lock = world.out("audio.lock.json")
+    data = json.dumps({"schema": 1, "assets": {"a": {"files": files}}})
+    lock.write_text(data)
+    with pytest.raises(ManifestError, match="audio.lock.json"):
+        world.build(force=True)
+    assert lock.read_text() == data
+    assert world.provider.calls == 0
+
+
+def test_sidecar_directory_blocks_rebuild_before_spending(world, monkeypatch):
+    world.write(manifest(asset("a")))
+    world.build()
+    sidecar = world.out("music/a.wav.audio.json")
+    is_dir = Path.is_dir
+    monkeypatch.setattr(Path, "is_dir", lambda path: path == sidecar or is_dir(path))
+    original = world.out("music/a.wav").read_bytes()
+    assert world.build(force=True).failed == 1
+    assert world.provider.calls == 1
+    assert world.out("music/a.wav").read_bytes() == original
+
+
 def test_a_damaged_lock_is_reported_not_ignored(world):
     world.write(manifest(asset("a")))
     world.build()
     (world.dir / "out" / "audio.lock.json").write_text("{nope")
     with pytest.raises(ManifestError, match="audio.lock.json") as exc:
         world.plan()
-    assert "Delete it" in exc.value.hint
+    assert "backup" in exc.value.hint.lower()
 
 
 def test_the_shipped_examples_parse_and_the_offline_one_builds(tmp_path):

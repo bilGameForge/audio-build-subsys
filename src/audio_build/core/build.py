@@ -63,7 +63,8 @@ class Asset:
     @property
     def files(self) -> tuple[str, ...]:
         out = self.request.out
-        return tuple(target_names(_with_suffix(out.path, out.fmt), self.request.spec.variations))
+        names = target_names(_with_suffix(out.path, out.fmt), self.request.spec.variations)
+        return tuple(str(Path(name)) for name in names)
 
 
 @dataclass(frozen=True)
@@ -220,7 +221,7 @@ def load_manifest(path: Path | str, *, confine_to: Path | None = None) -> Manife
         seen.add(asset.id)
         # Keep manifests portable to case- and normalization-insensitive Mac volumes.
         for filename in asset.files:
-            key = unicodedata.normalize("NFC", str(Path(filename)).casefold())
+            key = unicodedata.normalize("NFC", filename.casefold())
             if key in owners:
                 raise ManifestError(
                     f"Asset {asset.id!r}: output {filename!r} conflicts with asset {owners[key]!r}"
@@ -295,9 +296,7 @@ def build(
         if stop.is_set():  # an interrupt must not let queued assets start
             return BuildOutcome(item.id, "failed", "not started: the build was interrupted")
         try:
-            return _build_one(
-                by_id[item.id], item, loaded, registry, config, ctx, ledger, lock, force
-            )
+            return _build_one(by_id[item.id], item, loaded, registry, config, ctx, ledger, lock)
         except BaseException:
             stop.set()
             raise
@@ -519,21 +518,20 @@ def _build_one(
     ctx: RunContext,
     ledger: UsageLedger | None,
     lock: _Lock,
-    force: bool,
 ) -> BuildOutcome:
     req = asset.request
-    owned = set(lock.read().get(asset.id, {}).get("files", []))
-    # Only files this lock already lists may be replaced; anything else is the user's.
-    clash = [n for n in item.files if (loaded.root / n).exists() and n not in owned]
+    # Ownership belongs to a specific output, not every variation of this asset.
+    previous = lock.read().get(asset.id, {}).get("files", [])
+    owned = frozenset(loaded.root / name for name in item.files if name in previous)
     try:
-        if clash:
-            raise ManifestError(
-                f"Asset {asset.id!r}: {clash[0]!r} already exists and was not made by this build",
-                hint="Move it, or choose another out",
-            )
-        request = replace(req, out=replace(req.out, overwrite=bool(owned)))
         results = generate(
-            request, registry=registry, root=loaded.root, ctx=ctx, config=config, ledger=ledger
+            req,
+            registry=registry,
+            root=loaded.root,
+            ctx=ctx,
+            config=config,
+            ledger=ledger,
+            owned_paths=owned,
         )
         names = tuple(str(r.path.relative_to(loaded.root)) for r in results)
         lock.update(
@@ -570,13 +568,21 @@ class _Lock:
             return {}
         except (OSError, ValueError) as exc:
             raise ManifestError(
-                f"Cannot read {self.path}: {exc}", hint="Delete it to rebuild everything"
+                f"Cannot read {self.path}: {exc}", hint="Keep the damaged lock and restore a backup"
             ) from exc
         assets = data.get("assets") if isinstance(data, dict) and data.get("schema") == 1 else None
         if not isinstance(assets, dict):
             raise ManifestError(
-                f"{self.path} is not a schema 1 lock", hint="Delete it to rebuild everything"
+                f"{self.path} is not a schema 1 lock",
+                hint="Keep the damaged lock and restore a backup",
             )
+        for asset_id, entry in assets.items():
+            files = entry.get("files") if isinstance(entry, dict) else None
+            if not isinstance(files, list) or not all(isinstance(name, str) for name in files):
+                raise ManifestError(
+                    f"Invalid file list for asset {asset_id!r} in {self.path}",
+                    hint="Keep the damaged lock and restore a backup",
+                )
         return assets
 
     def update(self, asset_id: str, entry: dict[str, Any]) -> None:
