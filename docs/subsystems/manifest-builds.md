@@ -37,6 +37,11 @@ audio-build build audio.toml --force          # rebuild selected assets, paying 
 
 An unknown key is an error, so typos do not pass silently.
 
+Give each asset a distinct output path after format and variation suffixes are applied.
+For portability to macOS, all platforms reject names that differ only in case or Unicode
+normalization. For example, two variations of `cue.wav` reserve `cue_1.wav` and `cue_2.wav`,
+so another asset cannot use `Cue_2.wav`.
+
 ## What gets built
 
 ```mermaid
@@ -60,4 +65,4 @@ The hash covers the request, provider, model and reference image contents, not t
 - After Ctrl-C, finished assets stay locked and the rest build next time.
 
 A complete example is in
-[projects/last-light](https://github.com/bsommers/audio-build-subsys/tree/main/projects/last-light).
+[projects/last-light](https://github.com/bilGameForge/audio-build-subsys/tree/main/projects/last-light).

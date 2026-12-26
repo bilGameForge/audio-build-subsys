@@ -138,12 +138,12 @@ enabled = true
 
 ---
 
-## `lyria-vertex` — Google Lyria 2 via Vertex AI
+## `lyria-vertex` — Google Lyria 3 via Vertex AI
 
 **Status: available, needs ADC; unverified live.** Built and tested against a mocked network
-only; no real Vertex call has been made.
+only; no real Vertex call has been made. Google lists both models as preview.
 
-**Kinds:** music, ambience (instrumental only)  
+**Kinds:** song, music, ambience  
 **Auth:** Application Default Credentials (ADC) — `gcloud auth application-default login`  
 **Offline:** no  
 **Watermark:** SynthID  
@@ -151,27 +151,35 @@ only; no real Vertex call has been made.
 
 | Model ID | Output | List price (unverified) |
 |---|---|---|
-| `lyria-002` | 48 kHz WAV clip of about 30 s | $0.06 / clip |
+| `lyria-3-clip-preview` (default for music, ambience) | clip of 30 s, MP3 | $0.04 / clip |
+| `lyria-3-pro-preview` (default for song) | up to 184 s, MP3 | $0.08 / track |
+
+The pipeline converts the MP3 to the format you ask for, so WAV output needs `ffmpeg`.
 
 Install with `uv sync --extra vertex` (Python 3.11+). It needs a GCP project with the
 Vertex AI API enabled, and bills to that project. It is never a default route.
 
-Project and location come from the config file first, then the environment
-(`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`). The location defaults to `us-central1`.
+The project comes from the config file first, then `GOOGLE_CLOUD_PROJECT`. The location is
+always `global`, the only one that serves Lyria 3; a configured location is ignored.
 
 ```toml
 # ~/.config/audio-build/config.toml
 [providers.lyria-vertex]
 project = "my-project"
-location = "us-central1"
 ```
 
 ```bash
 audio-build music "calm theme" --provider lyria-vertex --out theme.wav
 ```
 
-- Supports `seed` (each variation uses the next seed). No lyrics or reference images.
-- The duration is not adjustable. `bpm` and `key` are passed in the prompt.
+- A `song` is sung unless `instrumental` is true; `music` and `ambience` are instrumental unless
+  it is false. `lyrics` (songs only) go into the prompt, as do the vocal style and language you
+  describe. The lyrics the model reports are saved with the result.
+- Up to 10 reference images. Google's guide shows inline data for PNG only, so JPEG and WebP
+  are untested.
+- No `seed`.
+- The clip model has a fixed length. The pro model takes the duration as a hint in the
+  prompt, as do `bpm` and `key`.
 - `providers`/`doctor` only check for a project and an ADC file. On a machine that gets
   credentials from a metadata server it reports "not configured", and
   `--provider lyria-vertex` still works.

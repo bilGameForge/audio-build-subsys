@@ -2,18 +2,30 @@
 
 # audio-build
 
-> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/audio-build-subsys.md)) for how this repo fits with the others.
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
+<!-- game-skills:start -->
+## Game skills: everything stays coordinated
+
+This applies to people and AI agents alike. Skills for this game factory live in [game-skills](https://github.com/bilGameForge/game-skills). Planned skills: `generate-game-audio` and `paid-generation-safety`.
+
+When you change a command, flag, format, paid behaviour or workflow here, update the skills that describe it in [game-skills](https://github.com/bilGameForge/game-skills) and this repo's [handbook](https://github.com/bilGameForge/game-factory-handbook) page in the same working session. If you cannot, write "game-skills update needed" or "Handbook update needed" in your pull request or checkpoint.
+
+Check the [skill catalog](https://github.com/bilGameForge/game-skills/blob/HEAD/docs/CATALOG.md) before writing a new skill. New game skills go in game-skills, not here.
+<!-- game-skills:end -->
+
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook) ([this repo's page](https://github.com/bilGameForge/game-factory-handbook/blob/HEAD/handbook/02-repos/audio-build-subsys.md)) for how this repo fits with the others.
 
 Music, sound effects and speech for your project. AI coding agents and people use the same core
 three ways: the `audio-build` CLI, the `audio-build-mcp` server and the `audio_build` Python
 library.
 
-Project site: <https://bsommers.github.io/audio-build-subsys/>
+Project site: <https://bilgameforge.github.io/audio-build-subsys/>
 
 ## Quick start
 
 ```bash
-git clone https://github.com/bsommers/audio-build-subsys
+git clone https://github.com/bilGameForge/audio-build-subsys
 cd audio-build-subsys
 uv sync                                               # offline features; no key needed
 uv run audio-build sfx blip --out click.wav           # free
@@ -36,7 +48,7 @@ uv run audio-build music "Calm forest morning, gentle strings" --max-cost 0.25 -
 | `gemini-tts` | speech | `GEMINI_API_KEY` |
 | `procedural` | retro sfx | nothing |
 | `omni-sfx` | realistic sfx, only when asked | `GEMINI_API_KEY`, `ffmpeg` |
-| `lyria-vertex` | music, ambience, only when asked (unverified live) | Google Cloud project and ADC |
+| `lyria-vertex` | song, music, ambience, only when asked (unverified live) | Google Cloud project and ADC |
 | `fake` | all, for tests; off by default | nothing |
 
 ## Money and records
@@ -58,12 +70,12 @@ Google output carries a SynthID watermark. Check [licensing](docs/licensing.md) 
 
 The [documentation index](docs/README.md) lists everything.
 
-
 <!-- game-factory-handbook:start -->
 ## Game toolchain
 
-Use the [handbook bootstrap](https://github.com/bsommers/game-factory-handbook/tree/HEAD/bootstrap) to find related tools.
-From the workspace containing both checkouts, run
+Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/docs/game-bootstrap/bootstrap) to find related tools.
+With Node 20+ and the handbook’s `docs/game-bootstrap` branch, run this from the parent of both checkouts.
+
 `node game-factory-handbook/scripts/bootstrap.mjs status --repo audio-build-subsys`.
 Run the commands below inside `audio-build-subsys`. Preserve local project instructions.
 
@@ -72,7 +84,7 @@ Run the commands below inside `audio-build-subsys`. Preserve local project instr
 With Python 3.10+ and uv, run these commands from this checkout. The plan previews a build without spending credits.
 
 ```sh
-uv sync
+uv sync --locked --group dev
 uv run audio-build plan examples/audio.toml
 ```
 

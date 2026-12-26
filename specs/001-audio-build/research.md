@@ -107,6 +107,12 @@ v1. The findings below are kept as the record of why.
 
 ---
 
+- **2026-12-25:** the provider now uses Lyria 3 (`lyria-3-clip-preview`, `lyria-3-pro-preview`) through
+  `POST https://aiplatform.googleapis.com/v1/projects/PROJECT/locations/global/interactions`, per Google's
+  [music guide](https://docs.cloud.google.com/gemini/platform/models/music/generate-music). No seed or negative
+  prompt; MP3 output (one console note says WAV). Prices were read through a summary of the pricing page.
+  The reply shape of a filtered request is not documented. No real call has been made.
+
 ## Google audio options after the drops (web-checked 2026-12-10)
 
 Sources: `aistudio.google.com/docs/{models,pricing,music-generation,changelog,deprecations,omni}`.

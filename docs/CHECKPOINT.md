@@ -1,24 +1,46 @@
 ---
-status: v1 built and the trial project accepted; record-keeping gaps closed; Vertex parked
+status: v0.1.0 released 2026-12-25; lyria-vertex on Lyria 3 is unverified live
 next: nothing queued; the owner picks
 ---
 
 # Checkpoint — audio-build — 2026-12-25
 
-- **Repo:** https://github.com/bsommers/audio-build-subsys (public), branch `main`.
-- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **459 passed, 7 skipped, 8 deselected**.
+- **Repo:** https://github.com/bilGameForge/audio-build-subsys (public), branch `main`.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **475 passed, 7 skipped, 8 deselected**.
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-1. Nothing is queued. Offered on 2026-12-25 and not yet chosen by the owner: tag v0.1.0 and publish a
-   GitHub release (the repo has no tags or releases); run it end to end from game-pipeline's `audio_bank`
-   and `tts_speech` stages (not checked from this repo).
-2. Vertex is parked (see Owner decisions). To resume: `docs/setup-checklist.md`, then LV5.
+1. Nothing is queued. Offered on 2026-12-25 and not yet chosen by the owner: run it end to end from
+   game-pipeline's `audio_bank` and `tts_speech` stages (not checked from this repo).
+2. `lyria-vertex` on Lyria 3: to try it, `docs/setup-checklist.md`, then LV5 (about $0.04, needs a go-ahead).
 3. "Imperial thought agents": set aside by the owner on 2026-12-20. The description is not in any transcript, memory or repo file; ask for it again if they raise it.
 
+## Handbook and game-skills
+- Handbook: the release change is pull request #10 in game-factory-handbook
+  (https://github.com/bilGameForge/game-factory-handbook/pull/10), pushed on 2026-12-26 at the owner's
+  request and merged as 3c2d89b6. It sets the catalog status to `released`, updates the page and index row,
+  and re-renders the ecosystem map. `npm run verify` and `npm test` were green on it after a rebase onto
+  the handbook's `main`. Nothing else is owed for the release.
+- game-skills: nothing to update. The two audio skills are still planned, and the release changed no
+  command, flag, format or paid behaviour.
+
 ## Open
+- **v0.1.0 released (2026-12-25, owner's request):** annotated tag `v0.1.0` at `3ad1688`, published at
+  https://github.com/bilGameForge/audio-build-subsys/releases/tag/v0.1.0, with `CHANGELOG.md` (PR #5).
+  Checked first: the full verify, `uv build`, and the wheel in a clean environment (`--help`, `sfx blip`).
+  No wheel or sdist is attached, nothing is on PyPI, and the live tier was not run.
+  The repo has **no LICENSE file** and no `license` field in `pyproject.toml`; that is the owner's call.
+- **`main` is protected (found 2026-12-25):** a direct push is refused, admins included. Changes go through
+  a pull request; no approval is required, so the author can merge once conversations are resolved. This
+  overrides the older standing decision below. Tags are not protected.
+- **Leftover remote branches (2026-12-25):** `docs/game-bootstrap` has 3 commits that are not in `main`
+  (older handbook-bootstrap wording with the old repository links; `main` has a newer block). Not merged
+  and not deleted here. The other four remote branches hold nothing `main` lacks.
 - **Live tests pass (2026-12-14, after the owner fixed billing):** `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live` → 5 passed, 1 skipped (LV1–LV3, LV6, LV8 passed).
-- **LV5 (`lyria-vertex`) skipped, parked 2026-12-25:** no ADC or project. Unverified: Vertex request/response shape, the $0.06/clip price (not in `research.md`), the private SDK `_api_client` call. Only `lyria-002` (instrumental; music and ambience).
+- **LV5 (`lyria-vertex`) skipped:** no ADC or project. Unverified: that the service accepts the SDK's request,
+  the reply format (MP3 documented, one note says WAV), the filtered-reply shape, the $0.04/$0.08 prices.
+  Vocals, lyrics and images added 2026-12-25 (mocked only). Also unverified: the `user_input` request shape
+  with an image, inline JPEG/WebP (the guide shows PNG), and that the first reply text block is the lyrics.
 - **MCP config paths (checked 2026-12-14, docs):** all three now sourced. Grok global config: 9 tools listed by `grok mcp doctor`. Antigravity global: listed by `agy mcp list`, server not started. Not run in Cursor (`cursor-agent` here is a link to Grok's binary) or with a project config in any host.
 - **MCP host test passed (2026-12-14):** headless Claude Code 2.1.347, stdio, no credentials; all 9 tools listed and called. Online providers and the `claude mcp add` install command not exercised.
 - **Listening (2026-12-14):** owner says "they all sound good so far". All 8 presets were played (`~/audio-build-samples/2026-12-14-presets/`); how many of the live samples were heard is not confirmed (`~/audio-build-samples/2026-12-14-live/`; its records were lost, `RECONSTRUCTED.md` there).
@@ -40,7 +62,7 @@ next: nothing queued; the owner picks
 
 - **Pages site (2026-12-19, owner's request):** `docs/index.html`, built by `site-src/` (`npm ci && npm run build`,
   `gen_index.py`, `gen_art.py`); `tests/unit/test_pages_site.py` keeps counts in step. GitHub Pages **enabled** 2026-12-19
-  (owner: "yes, enable GitHub Pages"), from `main` `/docs`: https://bsommers.github.io/audio-build-subsys/ `npm audit`: 2 low (KaTeX).
+  (owner: "yes, enable GitHub Pages"), from `main` `/docs`: https://bilgameforge.github.io/audio-build-subsys/ (the address changed when the repo moved; checked 2026-12-25) `npm audit`: 2 low (KaTeX).
 
 - **Docs suite (2026-12-19):** user, system and developer docs under `docs/` (index `docs/README.md`), diagrams in
   `docs/diagrams/`. A new doc must be listed in `DOCS` in `site-src/gen_index.py` (a test checks).
@@ -54,10 +76,13 @@ next: nothing queued; the owner picks
   Google's model, deprecation and release-note pages read show no notice.
 
 ## Owner decisions
+- 2026-12-25: "add vocals and image input to lyria-vertex". Done on branch `feat/lyria-vertex-vocals-images`.
+- 2026-12-25 (later): "move the lyria-vertex provider to Lyria 3". Replaces the parking below.
 - 2026-12-25: Vertex parked ("fix the record-keeping gaps and park Vertex"). Reason given to the owner:
   `lyria-vertex` only offers `lyria-002`, reported to shut down 2027-01-28, and `lyria` already covers music.
 - 2026-12-14: keep a full record of everything built (sidecars, prompts, model, cost). Rule in `AGENTS.md`. Verbatim: "make sure we save the .audio.json files, the prompts, model, cost data going forward. record this into the process in a durable way so that we have a full record of what is built going forward".
-- Standing: commit and push straight to `main`, no PRs.
+- Standing (until 2026-12-25): commit and push straight to `main`, no PRs. No longer possible: see the
+  protection note under Open.
 - 2026-12-10: Lyria RealTime (`lyria-live`, Task 8) and Flow Music (Task 12) dropped from v1.
 - Paid calls need a go-ahead each session. About $1.50 spent up to 2026-12-14 (list-price estimate).
 

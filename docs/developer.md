@@ -3,12 +3,12 @@
 ## Set up
 
 ```bash
-git clone https://github.com/bsommers/audio-build-subsys && cd audio-build-subsys
+git clone https://github.com/bilGameForge/audio-build-subsys && cd audio-build-subsys
 uv sync --python 3.13 --group dev --extra lyria --extra vertex
 ./scripts/verify.sh
 ```
 
-Read [AGENTS.md](https://github.com/bsommers/audio-build-subsys/blob/main/AGENTS.md) first. Its
+Read [AGENTS.md](https://github.com/bilGameForge/audio-build-subsys/blob/main/AGENTS.md) first. Its
 record-keeping rules are binding: every path that writes audio calls `archived()`, and every paid
 call calls `UsageLedger.record()` and `keep_audio()`.
 

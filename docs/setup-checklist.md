@@ -20,9 +20,8 @@ Vertex needs **no API key** and no service-account key file for local use.
 
 ## Vertex steps
 
-**Parked on 2026-12-25.** `lyria-vertex` only offers `lyria-002`, which two third-party
-listings say shuts down on 2027-01-28 (Google has published no notice), and the `lyria`
-provider already covers music. The steps below still apply if that changes.
+`lyria-vertex` uses the Lyria 3 preview models. It duplicates what `lyria` covers, so set it
+up only if you want the calls billed to a Google Cloud project.
 
 1. Create a project at <https://console.cloud.google.com/projectcreate> and link billing at
    <https://console.cloud.google.com/billing>. To have any Cloud credits from your Google
@@ -36,15 +35,14 @@ provider already covers music. The steps below still apply if that changes.
 3. `scripts/setup-vertex.sh YOUR_PROJECT_ID` (enables the API, sets the quota project, adds
    the config section).
 4. `uv run audio-build doctor` should list `lyria-vertex: ok`.
-5. One paid test, about $0.06:
+5. One paid test, about $0.04:
    `AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live --provider vertex`
 
 ## Not verified yet
 
-- No real Vertex call has been made: the request shape, the $0.06 price and whether credits
-  apply to the bill are unchecked. Check Cloud Billing after the first call.
-- Google's model page listed `lyria-002` as generally available (searched 2026-12-19). One
-  third-party listing gives a shutdown date of 2027-01-28; no Google notice was found.
+- No real Vertex call has been made: the request shape, the reply format (the docs say MP3,
+  with one console note saying WAV), the $0.04 price and whether credits apply to the bill
+  are unchecked. Check Cloud Billing after the first call.
 - `omni-sfx` built three real 3 s effects in the trial project; the owner judged them good by ear.
   Other lengths are untried.
 

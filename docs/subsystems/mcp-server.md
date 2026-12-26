@@ -7,7 +7,7 @@ claude mcp add audio-build -s user -- uv run --directory /path/to/audio-build-su
 ```
 
 Configs for other hosts are in
-[examples/mcp](https://github.com/bsommers/audio-build-subsys/tree/main/examples/mcp).
+[examples/mcp](https://github.com/bilGameForge/audio-build-subsys/tree/main/examples/mcp).
 
 Set `AUDIO_BUILD_OUTPUT_ROOT` to the folder the server may read and write. Without it, that is the
 folder the server starts in.

@@ -70,12 +70,15 @@ def lyria_vertex(*outcomes):
         outcome = queue.pop(0) if queue else "ok"
         if outcome == "ok":
             data = base64.b64encode(wav_bytes()).decode()
-            prediction = {"bytesBase64Encoded": data, "mimeType": "audio/wav"}
-            return httpx2.Response(200, json={"predictions": [prediction]})
+            audio = {"type": "audio", "mime_type": "audio/mpeg", "data": data}
+            return httpx2.Response(200, json={
+                "id": "", "status": "completed", "object": "interaction", "model": "m",
+                "steps": [{"type": "model_output", "content": [audio]}],
+            })
         if outcome == "filtered":
-            error = {"code": 400, "message": "Request blocked by safety filters"}
+            error = {"code": "x", "message": "Request blocked by safety filters"}
             return httpx2.Response(400, json={"error": error})
-        error = {"code": outcome, "message": f"simulated failure (token={SECRET})"}
+        error = {"code": "x", "message": f"simulated failure (token={SECRET})"}
         return httpx2.Response(outcome, json={"error": error})
 
     provider = LyriaVertexProvider(

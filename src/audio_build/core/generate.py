@@ -102,7 +102,7 @@ def generate(
         warnings.append(f"{provider.id} returned {len(usable)} of {len(targets)} variations")
         warnings.extend(unused)
     for _, raw, _ in usable:
-        if raw.fmt != native:
+        if raw.fmt not in (native, "wav"):  # WAV converts to anything, and it was paid for
             raise ProviderError(
                 f"{provider.id} returned {raw.fmt}, not {native}",
                 code="format_mismatch",

@@ -296,8 +296,11 @@ class Costly(FakeProvider):
 
 def test_b11_a_plan_over_the_cap_is_refused_before_any_call(world):
     world.use(Costly())
-    world.write(manifest(*(asset(f"a{i}", f"cue {i}") for i in range(3)), header="")
-                .replace("schema = 1\n", "schema = 1\nmax_cost_usd = 2.5\n"))
+    world.write(
+        manifest(*(asset(f"a{i}", f"cue {i}") for i in range(3)), header="").replace(
+            "schema = 1\n", "schema = 1\nmax_cost_usd = 2.5\n"
+        )
+    )
     assert world.plan().known_usd == 3.0
     with pytest.raises(BudgetExceeded, match="over the \\$2.50 cap"):
         world.build()
@@ -395,3 +398,27 @@ def test_the_shipped_examples_parse_and_the_offline_one_builds(tmp_path):
     assert files == ["click_1.wav", "click_2.wav", "click_3.wav", "coin.wav", "jump.wav"]
     again = api.build(session, work / "game-sfx.toml")
     assert [o.status for o in again.outcomes] == ["skipped"] * 3
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ('out = "ui/click"', 'out = "./ui/click.wav"'),
+        ('out = "UI/Click.ogg"\nfmt = "wav"', 'out = "ui/click.wav"'),
+        ('out = "café.wav"', 'out = "cafe\u0301.wav"'),
+        ('out = "cue.wav"\nvariations = 2', 'out = "cue_2.wav"'),
+    ],
+)
+def test_conflicting_outputs_fail_before_parallel_build(world, first, second):
+    world.write(manifest(asset("a", extra=first), asset("b", extra=second)))
+    with pytest.raises(ManifestError, match="'b'.*'a'"):
+        world.plan()
+    with pytest.raises(ManifestError, match="'b'.*'a'"):
+        world.build(jobs=2, force=True)
+    assert world.provider.calls == 0
+    assert not world.out("").exists()
+
+
+def test_same_stem_different_formats_are_distinct(world):
+    world.write(manifest(asset("a", extra='out = "cue.wav"'), asset("b", extra='out = "cue.ogg"')))
+    assert len(load_manifest(world.manifest).assets) == 2

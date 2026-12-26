@@ -26,7 +26,7 @@ Every command takes `--json` for machine output and `--root` for the output fold
 | Routing, allowance, providers, `max_calls` | `~/.config/audio-build/config.toml` |
 | `AUDIO_BUILD_MAX_CALLS` | environment; overrides `max_calls` |
 | `AUDIO_BUILD_OUTPUT_ROOT` | environment; MCP server only |
-| `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` | environment; `lyria-vertex` |
+| `GOOGLE_CLOUD_PROJECT` | environment; `lyria-vertex` |
 
 ```toml
 max_calls = 50            # top-level keys go before the tables
