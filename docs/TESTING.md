@@ -2,6 +2,8 @@
 
 ```bash
 ./scripts/verify.sh                     # ruff, mypy, and offline tests
+./scripts/verify.sh --tier smoke        # offline CLI plan with spaces and Unicode in the path
+./scripts/verify.sh --tier perf         # provider estimate counts for 500 assets
 ./scripts/verify.sh --tier security     # one tier
 AUDIO_BUILD_LIVE=1 ./scripts/verify.sh --tier live   # spends money
 ```
