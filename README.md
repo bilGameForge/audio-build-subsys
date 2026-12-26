@@ -73,8 +73,8 @@ The [documentation index](docs/README.md) lists everything.
 <!-- game-factory-handbook:start -->
 ## Game toolchain
 
-Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/docs/game-bootstrap/bootstrap) to find related tools.
-With Node 20+ and the handbook’s `docs/game-bootstrap` branch, run this from the parent of both checkouts.
+Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/main/bootstrap) to find related tools.
+With Node 20+ installed, run this command from the parent of both checkouts.
 
 `node game-factory-handbook/scripts/bootstrap.mjs status --repo audio-build-subsys`.
 Run the commands below inside `audio-build-subsys`. Preserve local project instructions.
@@ -88,7 +88,7 @@ uv sync --locked --group dev
 uv run audio-build plan examples/audio.toml
 ```
 
-For a local test effect, choose an unused output path and run `uv run audio-build sfx blip --out click.wav`. Audition the result before importing it into the game. See [the quickstart](docs/quickstart.md) for provider setup and `ai-audio-pipeline` for Godot music wiring.
+Without provider credentials the plan lists blocked assets. For a local test effect, choose an unused output path and run `uv run audio-build sfx blip --out click.wav`. Audition the result before importing it into the game. See [the quickstart](docs/quickstart.md) for provider setup and `ai-audio-pipeline` for Godot music wiring.
 
 Agents should keep each audio file with its `.audio.json` sidecar and preserve the lockfile, ledgers and archive privately. Confirm the budget before paid builds.
 <!-- game-factory-handbook:end -->
