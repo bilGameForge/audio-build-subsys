@@ -13,3 +13,5 @@ build/
 *.egg-info/
 .lyria-lock.json
 node_modules/
+# Local code-graph output: generated, several MB
+graphify-out/
