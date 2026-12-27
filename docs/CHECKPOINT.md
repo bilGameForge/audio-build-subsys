@@ -1,19 +1,18 @@
 ---
-status: v0.1.0 released 2026-12-25; vocals and images for lyria-vertex merged since, unreleased and unverified live
+status: v0.1.0 released 2026-12-25; merged since and unreleased: lyria-vertex vocals and images (unverified live), manifest output protection (#9)
 next: nothing queued; the owner picks
 ---
 
 # Checkpoint — audio-build — 2026-12-26
 
 - **Repo:** https://github.com/bilGameForge/audio-build-subsys (public), branch `main`.
-- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **475 passed, 7 skipped, 8 deselected**.
-  Re-run on 2026-12-26 from a clean export of `main` at `e18f733`: the same result.
+- **Baseline:** `./scripts/verify.sh` → ruff and mypy clean, **488 passed, 7 skipped, 10 deselected**.
+  Run on 2026-12-26 on Linux from a clean export of this checkpoint's branch, rebased onto `main` at
+  `35186cb` (after pull requests #9 and #10). `--tier all` there: 491 passed, 7 skipped, 7 deselected.
+  Before #9 it was 475 passed, 7 skipped, 8 deselected (`main` at `e18f733`).
 - **Toolchain:** Python 3.13 via `uv`; `uv sync --python 3.13 --group dev --extra lyria --extra vertex`.
 
 ## Next
-0. If `git status` shows this file on a local branch that `origin` does not have, this checkpoint has not
-   been pushed: push the branch, open a pull request and merge it. That needs the login that can write
-   (see Gotchas); as of 2026-12-26 the owner had approved that login for one read-only check, not a push.
 1. Nothing is queued. The run from game-pipeline's `audio_bank` and `tts_speech` stages was done offline
    on 2026-12-26 (see Open). A paid run from there has not been approved.
 2. `lyria-vertex` on Lyria 3: to try it, `docs/setup-checklist.md`, then LV5 (about $0.04, needs a go-ahead).
@@ -30,6 +29,11 @@ next: nothing queued; the owner picks
 - Pull request #7 (vocals, lyrics and images for `lyria-vertex`), checked 2026-12-26: it changed no purpose,
   entry point, status or integration, and the handbook page names the providers without describing them,
   so nothing is owed for it. game-skills still lists the two audio skills as proposals only.
+- Pull requests #9 and #10 came from another session on 2026-12-26 (see Open). The handbook script that
+  #10 names, `scripts/bootstrap.mjs`, arrived with the handbook's pull request #12, merged the same day.
+  The handbook page, read on 2026-12-26, describes builds in one summary paragraph and says nothing about
+  `--force` or overwriting, so #9 leaves it accurate. Not checked from here: the catalog entry, and
+  whether that session recorded anything as owed.
 
 ## Open
 - **v0.1.0 released (2026-12-25, owner's request):** annotated tag `v0.1.0` at `3ad1688`, published at
@@ -40,13 +44,21 @@ next: nothing queued; the owner picks
 - **`main` is protected (found 2026-12-25):** a direct push is refused, admins included. Changes go through
   a pull request; no approval is required, so the author can merge once conversations are resolved. This
   overrides the older standing decision below. Tags are not protected.
-- **Leftover remote branches (checked 2026-12-26):** the six branches whose pull requests are merged
-  (#1, #2, #3, #4, #7, #8) hold nothing `main` lacks, and GitHub keeps each under its pull request.
-  Deleting them was tried on 2026-12-26 and refused (see Gotchas); they are still there.
-  `docs/game-bootstrap` has 3 commits that are not in `main` and no pull request: a "Game toolchain" block
-  for `README.md` and `AGENTS.md` that uses the old repository links and points at a handbook
-  `scripts/bootstrap.mjs`, which is not on the handbook's `main`. `main` has the newer "Bootstrap first"
-  block instead. Not merged and not deleted: dropping it is the owner's call.
+- **Merged from another session (2026-12-26):** pull requests #9 (`fix/build-ownership`, 20:41 UTC) and
+  #10 (`docs/game-bootstrap`, 20:49 UTC) went into `main` while this checkpoint was still unpushed.
+  #9, by its description and `docs/subsystems/manifest-builds.md`: even with `--force`, a build replaces
+  only the outputs that `audio.lock.json` lists for that asset and their sidecars; a malformed file list in
+  the lock is rejected and the lock is kept; planned paths are normalised and a trailing dot component is
+  refused; the smoke and perf tiers now have tests (they collected none before). It changed `core/build.py`,
+  `core/generate.py` and `core/paths.py`.
+  #10: a "Game toolchain" block in `README.md` and `AGENTS.md` that points at the handbook's bootstrap
+  script, beside the older "Bootstrap first" block.
+  Checked from here: the baseline above, `--tier smoke` (1 passed) and `--tier perf` (2 passed).
+  Not reviewed from here: the code of #9. `CHANGELOG.md` has no entry for #9 under "Unreleased".
+- **Leftover remote branches (checked 2026-12-26, after #10):** the eight branches whose pull requests are
+  merged (#1, #2, #3, #4, #7, #8, #9, #10) hold nothing `main` lacks, and GitHub keeps each under its pull
+  request. Deleting the first six was tried on 2026-12-26 and refused (see Gotchas); none has been
+  deleted. This checkpoint's own branch, `docs/checkpoint-2026-12-26`, is left in the same way.
 - **Run from game-pipeline, offline (2026-12-26):** game-pipeline's `main` (`718f206`) drove this repo's
   `main` (`e18f733`) with free providers only. Its own system test for the offline sound bank passed. An
   offline run made `procedural` effects for real and put silent placeholders where a paid provider was
@@ -102,7 +114,9 @@ next: nothing queued; the owner picks
 
 ## Owner decisions
 - 2026-12-26: asked to carry on with the merges and to coordinate across branches and remotes. Nothing was
-  left to merge: #7 and #8 were already in `main`, and the handbook's #10 was merged.
+  left to merge then: #7 and #8 were already in `main`, and the handbook's #10 was merged.
+- 2026-12-26 (evening): "continue", on a status whose only open item was to push this checkpoint, open
+  its pull request and merge it. Taken as a go-ahead for that and nothing else.
 - 2026-12-25: "add vocals and image input to lyria-vertex". Merged on 2026-12-26 as pull request #7
   (`22527ab`), after the `v0.1.0` tag, so it is unreleased.
 - 2026-12-25 (later): "move the lyria-vertex provider to Lyria 3". Replaces the parking below.
@@ -124,8 +138,12 @@ next: nothing queued; the owner picks
 - The `recitation` filter blocks some ordinary prompts; both filter codes map to `ContentFiltered`.
 - `google-genai` 3.9 needs Python 3.11+ (marker on the extra); the package stays 3.10+.
 - Pushing needs the GitHub login that can write here. On 2026-12-26 the `gh` CLI on the owner's machine had
-  another login active that can only read this repository, and `git push` was refused with 403.
-  `gh auth status` shows which login is active.
+  another login active that can only read this repository, and `git push` was refused with 403. By that
+  evening the login that can write was active again. `gh auth status` shows which login is active, and
+  `gh api repos/bilGameForge/audio-build-subsys --jq .permissions` shows whether it can push.
+- `main` can move under a session, because other sessions merge here too. Run `git fetch` before writing
+  the baseline or the branch list into this file: on 2026-12-26 this checkpoint was written against
+  `e18f733` after #9 and #10 had already been merged.
 - `cvm` (Docker backend) exited 0 with no output or changes on 2026-12-13, even for a trivial task; it had worked for Task 15. Suspected expired agent login, unconfirmed.
 
 ## History
