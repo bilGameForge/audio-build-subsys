@@ -55,10 +55,11 @@ next: nothing queued; the owner picks
   script, beside the older "Bootstrap first" block.
   Checked from here: the baseline above, `--tier smoke` (1 passed) and `--tier perf` (2 passed).
   Not reviewed from here: the code of #9. `CHANGELOG.md` has no entry for #9 under "Unreleased".
-- **Leftover remote branches (checked 2026-12-26, after #10):** the eight branches whose pull requests are
-  merged (#1, #2, #3, #4, #7, #8, #9, #10) hold nothing `main` lacks, and GitHub keeps each under its pull
-  request. Deleting the first six was tried on 2026-12-26 and refused (see Gotchas); none has been
-  deleted. This checkpoint's own branch, `docs/checkpoint-2026-12-26`, is left in the same way.
+- **Merged branches deleted (2026-12-26, owner's request):** the nine remote branches whose pull requests
+  are merged (#1, #2, #3, #4, #7, #8, #9, #10, #11) were deleted from GitHub, so `main` was the only branch
+  left. Checked first: each branch tip was the head of its merged pull request, and none held anything
+  `main` lacks. GitHub keeps each under its pull request (`refs/pull/<n>/head`), so any can be restored.
+  An earlier try that day was refused because the active login could only read (see Gotchas).
 - **Run from game-pipeline, offline (2026-12-26):** game-pipeline's `main` (`718f206`) drove this repo's
   `main` (`e18f733`) with free providers only. Its own system test for the offline sound bank passed. An
   offline run made `procedural` effects for real and put silent placeholders where a paid provider was
@@ -116,7 +117,8 @@ next: nothing queued; the owner picks
 - 2026-12-26: asked to carry on with the merges and to coordinate across branches and remotes. Nothing was
   left to merge then: #7 and #8 were already in `main`, and the handbook's #10 was merged.
 - 2026-12-26 (evening): "continue", on a status whose only open item was to push this checkpoint, open
-  its pull request and merge it. Taken as a go-ahead for that and nothing else.
+  its pull request and merge it. Taken as a go-ahead for that and nothing else. Merged as #11 (`e9e2302`).
+- 2026-12-26 (evening): "yes, delete the nine merged branches". Done (see Open).
 - 2026-12-25: "add vocals and image input to lyria-vertex". Merged on 2026-12-26 as pull request #7
   (`22527ab`), after the `v0.1.0` tag, so it is unreleased.
 - 2026-12-25 (later): "move the lyria-vertex provider to Lyria 3". Replaces the parking below.
